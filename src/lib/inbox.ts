@@ -117,3 +117,54 @@ export async function acceptRequest(req: MembershipRequest): Promise<{ error?: s
   const { error } = await supabase.rpc("approve_membership_request", { req_id: req.id });
   return error ? { error: error.message } : {};
 }
+
+export interface GrosskundenAnfrage {
+  id: string;
+  email: string;
+  firma: string;
+  ansprechpartner: string;
+  telefon: string;
+  ust_idnr: string;
+  branche: string;
+  liefer_plz: string;
+  liefer_ort: string;
+  created_at: string;
+  status: "pending" | "accepted" | "declined";
+}
+
+export async function getPendingGrosskunden(): Promise<GrosskundenAnfrage[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("grosskunden_anfragen")
+    .select("id,email,firma,ansprechpartner,telefon,ust_idnr,branche,liefer_plz,liefer_ort,created_at,status")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+  if (error || !data) return [];
+  return data as GrosskundenAnfrage[];
+}
+
+async function grosskundenEntscheid(id: string, fn: "approve_grosskunden_anfrage" | "decline_grosskunden_anfrage") {
+  if (!supabase) return { error: "nicht konfiguriert" };
+  const { error } = await supabase.rpc(fn, { anfrage_id: id });
+  if (error) return { error: error.message };
+  if (fn === "approve_grosskunden_anfrage") {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (token) {
+      await fetch("/api/grosskunden-freigabe", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ anfrageId: id }),
+      }).catch(() => null);
+    }
+  }
+  return {};
+}
+
+export function acceptGrosskunden(id: string) {
+  return grosskundenEntscheid(id, "approve_grosskunden_anfrage");
+}
+
+export function declineGrosskunden(id: string) {
+  return grosskundenEntscheid(id, "decline_grosskunden_anfrage");
+}

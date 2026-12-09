@@ -27,6 +27,7 @@ const Shop = lazySeite(() => import("@/pages/Shop"));
 const Kategorie = lazySeite(() => import("@/pages/Kategorie"));
 const ProductDetail = lazySeite(() => import("@/pages/ProductDetail"));
 const Mitgliedschaft = lazySeite(() => import("@/pages/Mitgliedschaft"));
+const Grosskunden = lazySeite(() => import("@/pages/Grosskunden"));
 const Teileportal = lazySeite(() => import("@/pages/Teileportal"));
 const TeilArtikel = lazySeite(() => import("@/pages/TeilArtikel"));
 const AdminMembers = lazySeite(() => import("@/pages/AdminMembers"));
@@ -286,6 +287,7 @@ export default function App() {
                     <Route path="/mitgliedschaft" element={<Mitgliedschaft />} />
                     <Route path="/mitgliedschaft/lackierfarben-abo" element={<Mitgliedschaft />} />
                     <Route path="/mitgliedschaft/werkstatt-abo" element={<Mitgliedschaft />} />
+                    <Route path="/grosskunden" element={<Grosskunden />} />
                     <Route path="/teile/:slug" element={<TeileboerseTor><TeilArtikel /></TeileboerseTor>} />
                     <Route path="/teileboerse/artikel" element={<TeileboerseTor><TeilArtikel /></TeileboerseTor>} />
                     <Route path="/teileboerse" element={<TeileboerseTor><Teileportal /></TeileboerseTor>} />

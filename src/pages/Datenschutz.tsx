@@ -11,7 +11,7 @@ const Datenschutz = () => {
     />
     <article className="prose-legal">
       <h1>Datenschutzerklärung</h1>
-      <p><em>Stand: November 2026</em></p>
+        <p><em>Stand: Dezember 2026</em></p>
 
       <h2>1. Verantwortlicher</h2>
       <p>
@@ -126,7 +126,17 @@ const Datenschutz = () => {
         Anliegen können auch per E-Mail oder Telefon geklärt werden.
       </p>
 
-      <h2>12. Speicherdauer</h2>
+      <h2>12. Großkunden-Konto</h2>
+      <p>
+        Wer ein Großkunden-Konto beantragt, gibt Firma, Ansprechpartner, E-Mail, Telefon,
+        USt-IdNr., Branche, eine Lieferadresse in Deutschland und einen Gewerbenachweis an.
+        Die USt-IdNr. prüfen wir über den Mehrwertsteuer-Informationsaustausch der
+        Europäischen Kommission (VIES). Angaben und Nachweis nutzen wir, um zu prüfen, ob ein
+        Verkauf an den Gewerbebetrieb möglich ist (Art. 6 Abs. 1 lit. b DSGVO). Die Datei geht
+        nicht an andere Kunden.
+      </p>
+
+      <h2>13. Speicherdauer</h2>
       <p>
         Wir speichern personenbezogene Daten nur so lange, wie es für die genannten Zwecke
         erforderlich ist. Bestell- und Rechnungsdaten unterliegen den gesetzlichen
@@ -134,7 +144,7 @@ const Datenschutz = () => {
         Kontolöschung entfernt, soweit keine gesetzlichen Pflichten entgegenstehen.
       </p>
 
-      <h2>13. Ihre Rechte</h2>
+      <h2>14. Ihre Rechte</h2>
       <p>
         Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung
         (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie
@@ -145,11 +155,11 @@ const Datenschutz = () => {
         Nordrhein-Westfalen (LDI NRW), Kavalleriestraße 2-4, 40213 Düsseldorf.
       </p>
 
-      <h2>14. Weitere Empfänger</h2>
+      <h2>15. Weitere Empfänger</h2>
       <p>
         Kartenzahlung läuft über Stripe, SEPA-Lastschrift über GoCardless.
         {teile ? " Teile- und Katalogdaten kommen von unserem Teilegroßhandel und von TecDoc-Datenanbietern." : ""} E-Mails
-        (Bestellbestätigung, Widerruf, Kündigung und, bei Gewerbekunden, die Links zu
+        (Bestellbestätigung, Widerruf, Kündigung, Großkunden-Anfragen und, bei Gewerbekunden, die Links zu
         Sicherheitsdatenblättern der bestellten Gefahrstoffe) versenden wir über Resend, sofern ein
         Versandschlüssel hinterlegt ist. Die Datenblätter versenden wir zur Vertragserfüllung und
         zur Erfüllung rechtlicher Pflichten (Art. 6 Abs. 1 lit. b und c DSGVO). Google Analytics und ein Meta-Pixel laden nur, wenn
@@ -163,7 +173,7 @@ const Datenschutz = () => {
         info@alex-autoshop.de.
       </p>
 
-      <h2>15. Kontakt in Datenschutzfragen</h2>
+      <h2>16. Kontakt in Datenschutzfragen</h2>
       <p>
         E-Mail: info@alex-autoshop.de<br />
         Post: Alex Autoshop, Handelstraße 64, 42277 Wuppertal
