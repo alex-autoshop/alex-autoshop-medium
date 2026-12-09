@@ -2,12 +2,14 @@ import { Link } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { PRODUKT_ABO_PREISE } from "../../shared/produktabo.js";
 import { teileboerseOeffentlich } from "../../shared/teileboerse-schalter.js";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 const euro = (n: number) =>
   new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 
 const AGB = () => {
   const teile = teileboerseOeffentlich();
+  const aboSichtbar = useAboSichtbar();
   return (
   <div>
     <Seo
@@ -43,7 +45,7 @@ const AGB = () => {
       {teile && (
         <p><strong>Teilebörse:</strong> Sie legen Teile in den Warenkorb, sehen dort Teilepreise, Versandkosten, gegebenenfalls Batteriepfand und den Gesamtbetrag, bestätigen die AGB und klicken auf „Zahlungspflichtig bestellen“. Sie werden dann zum Zahlungsdienstleister (Stripe für Karte, GoCardless für SEPA-Lastschrift) weitergeleitet. Der Vertrag kommt mit Abschluss des Zahlungsvorgangs beim Zahlungsdienstleister zustande (Karte) bzw. mit Erteilung des SEPA-Mandats (Lastschrift). Anfragen per WhatsApp oder Formular sind keine Bestellung; wir schicken Ihnen dazu ein Angebot, das Sie annehmen können.</p>
       )}
-      <p><strong>Mitgliedschaft und Produkt-Abo:</strong> siehe Ziffer 11.</p>
+      <p><strong>{aboSichtbar ? "Mitgliedschaft, Lackierfarben-Abo und Werkstatt-Abo" : "Mitgliedschaft"}:</strong> siehe Ziffer 11.</p>
       <p>Eingabefehler können Sie vor dem Absenden in jedem Schritt über die Zurück-Funktion des Browsers bzw. die Bearbeiten-Funktionen im Warenkorb korrigieren. Vertragssprache ist Deutsch. Wir speichern den Vertragstext und senden Ihnen die Bestelldaten und diese AGB per E-Mail; die AGB können Sie jederzeit auf dieser Seite abrufen und ausdrucken. Ältere Bestellungen sehen eingeloggte Kunden im Kundenkonto.</p>
 
       <hr />
@@ -60,7 +62,7 @@ const AGB = () => {
       <ul>
         <li>Online-Shop: Kreditkarte, Apple Pay, Klarna und PayPal.</li>
         {teile && <li>Teilebörse: Kartenzahlung über Stripe und SEPA-Lastschrift über GoCardless. Den Einzug kündigen wir Ihnen vorher per E-Mail an (Pre-Notification).</li>}
-        <li>Mitgliedschaft und Produkt-Abo: Karte oder SEPA-Lastschrift. Den Einzug kündigen wir Ihnen vorher per E-Mail an.</li>
+        <li>{aboSichtbar ? "Mitgliedschaft, Lackierfarben-Abo und Werkstatt-Abo" : "Mitgliedschaft"}: Karte oder SEPA-Lastschrift. Den Einzug kündigen wir Ihnen vorher per E-Mail an.</li>
         <li>Selbstabholung: zusätzlich Barzahlung oder EC-Karte im Laden.</li>
       </ul>
 
@@ -99,10 +101,17 @@ const AGB = () => {
 
       <hr />
 
-      <h3>11. Mitgliedschaft und Produkt-Abo</h3>
-      <p><strong>Vertragsschluss:</strong> Sie stellen Ihre Produktliste zusammen, sehen den Monatsbeitrag und schließen den Vertrag mit dem Klick auf „Zahlungspflichtig bestellen“ und Abschluss der Zahlung bzw. Erteilung des SEPA-Mandats.</p>
-      <p><strong>Laufzeit und Kündigung:</strong> Das Produkt-Abo hat eine Mindestlaufzeit von 3 Monaten und verlängert sich danach auf unbestimmte Zeit. Nach den 3 Monaten können beide Seiten zum Ende des laufenden Abrechnungsmonats kündigen. Kündigen Sie vorher, bleiben die offenen Monate der Mindestlaufzeit zahlungspflichtig. Jeder offene Monat wird zum höchsten Monatsbeitrag berechnet, der in diesem Abo bis dahin angefallen ist. Sie können über die Schaltfläche <Link to="/kuendigen">„Verträge hier kündigen“</Link>, per E-Mail an info@alex-autoshop.de oder per Brief kündigen. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Die frühere Dienstleistungs-Mitgliedschaft wird nicht neu angeboten; für bereits bestehende Verträge dieser Art gilt keine Mindestlaufzeit, sie bleiben monatlich zum Monatsende kündbar.</p>
-      <p><strong>Beitrag:</strong> Der Monatsbeitrag ist monatlich im Voraus fällig und wird per Karte oder SEPA-Lastschrift eingezogen. Beim Produkt-Abo beträgt er je Position 20 % Ihrer Ersparnis auf dieser Position (Normalpreis minus Abo-Preis, mal Menge), mindestens {euro(PRODUKT_ABO_PREISE[15])} im Monat bei 15 %, {euro(PRODUKT_ABO_PREISE[28])} bei 28 % und {euro(PRODUKT_ABO_PREISE[40])} bei 40 %. Die Ersparnis selbst kürzen wir nicht. Eine Erhöhung des Beitrags über diese Regel hinaus kündigen wir mindestens sechs Wochen vorher in Textform an; sie wird nur wirksam, wenn Sie ihr zustimmen. Stimmen Sie nicht zu, läuft der Vertrag zum bisherigen Beitrag weiter, und beide Seiten können ihn nach der Mindestlaufzeit wie oben kündigen.</p>
+      <h3>11. {aboSichtbar ? "Lackierfarben-Abo, Werkstatt-Abo und Mitgliedschaft" : "Mitgliedschaft"}</h3>
+      {aboSichtbar && (
+        <>
+          <p><strong>Vertragsschluss:</strong> Sie stellen Ihre Produktliste zusammen, sehen den Monatsbeitrag und schließen den Vertrag mit dem Klick auf „Zahlungspflichtig bestellen“ und Abschluss der Zahlung bzw. Erteilung des SEPA-Mandats.</p>
+          <p><strong>Laufzeit und Kündigung:</strong> Lackierfarben-Abo und Werkstatt-Abo haben eine Mindestlaufzeit von 3 Monaten und verlängern sich danach auf unbestimmte Zeit. Nach den 3 Monaten können beide Seiten zum Ende des laufenden Abrechnungsmonats kündigen. Kündigen Sie vorher, bleiben die offenen Monate der Mindestlaufzeit zahlungspflichtig. Jeder offene Monat wird zum höchsten Monatsbeitrag berechnet, der in diesem Abo bis dahin angefallen ist. Sie können über die Schaltfläche <Link to="/kuendigen">„Verträge hier kündigen“</Link>, per E-Mail an info@alex-autoshop.de oder per Brief kündigen. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Die frühere Dienstleistungs-Mitgliedschaft wird nicht neu angeboten; für bereits bestehende Verträge dieser Art gilt keine Mindestlaufzeit, sie bleiben monatlich zum Monatsende kündbar.</p>
+          <p><strong>Beitrag:</strong> Der Monatsbeitrag ist monatlich im Voraus fällig und wird per Karte oder SEPA-Lastschrift eingezogen. Beim Lackierfarben-Abo und beim Werkstatt-Abo beträgt er je Position 20 % Ihrer Ersparnis auf dieser Position (Normalpreis minus Abo-Preis, mal Menge), mindestens {euro(PRODUKT_ABO_PREISE[15])} im Monat bei 15 %, {euro(PRODUKT_ABO_PREISE[28])} bei 28 % und {euro(PRODUKT_ABO_PREISE[40])} bei 40 %. Die Ersparnis selbst kürzen wir nicht. Eine Erhöhung des Beitrags über diese Regel hinaus kündigen wir mindestens sechs Wochen vorher in Textform an; sie wird nur wirksam, wenn Sie ihr zustimmen. Stimmen Sie nicht zu, läuft der Vertrag zum bisherigen Beitrag weiter, und beide Seiten können ihn nach der Mindestlaufzeit wie oben kündigen.</p>
+        </>
+      )}
+      {!aboSichtbar && (
+        <p><strong>Laufzeit und Kündigung:</strong> Die frühere Dienstleistungs-Mitgliedschaft wird nicht neu angeboten; für bereits bestehende Verträge dieser Art gilt keine Mindestlaufzeit, sie bleiben monatlich zum Monatsende kündbar. Sie können über die Schaltfläche <Link to="/kuendigen">„Verträge hier kündigen“</Link>, per E-Mail an info@alex-autoshop.de oder per Brief kündigen. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.</p>
+      )}
       <p><strong>Leistung:</strong> Der Rabatt und der kostenlose Versand gelten im Online-Shop (Lack und Werkstattbedarf) für eine bezahlte Mitgliedschaft der Stufe 1–3, auf den regulären Verkaufspreis, nicht zusätzlich auf Aktionspreise.{teile ? " In der Teilebörse gilt ein Preis für alle. Dort kostet jedes Paket 7,49 €, das erste Paket ist ab 150 € Warenwert frei, jedes weitere Paket wird berechnet. Ab vier Paketen nennen wir den Preis der Spedition auf Anfrage. Das gilt auch für Mitglieder." : ""} Abholung in Wuppertal ist kostenlos.</p>
 
       <hr />

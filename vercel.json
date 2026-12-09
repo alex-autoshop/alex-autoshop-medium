@@ -29,6 +29,7 @@
     { "source": "/produkt/:path*", "destination": "/index.html" },
     { "source": "/warenkorb", "destination": "/index.html" },
     { "source": "/mitgliedschaft", "destination": "/index.html" },
+    { "source": "/mitgliedschaft/:path*", "destination": "/index.html" },
     { "source": "/teileboerse", "destination": "/index.html" },
     { "source": "/teileboerse/:path*", "destination": "/index.html" },
     { "source": "/teile/:slug", "destination": "/index.html" },

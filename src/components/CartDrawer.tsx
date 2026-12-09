@@ -24,6 +24,7 @@ import { kasseAdresse } from "../../shared/farbangabe.js";
 import { sendMessage } from "@/lib/inbox";
 import { AuthModal } from "@/components/AuthModal";
 import { AboAnmeldung } from "@/components/AboAnmeldung";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 interface CartDrawerProps {
   open: boolean;
@@ -176,9 +177,10 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const discount = user ? discountForLevel(profile.membership_level) : 0;
   const aboListe = useAboListe();
   const aboAktiv = useAboAktiv();
+  const aboSichtbar = useAboSichtbar();
   const [aboWahl, setAboWahl] = useState<Record<string, number>>({});
 
-  const aboDrin = (id: string) => aboListe.produkte.some((p) => p.id === id && p.art !== "menge");
+  const aboDrin = (id: string) => aboSichtbar && aboListe.produkte.some((p) => p.id === id && p.art !== "menge");
   const aboStufe = (id: string) => {
     const zeile = aboListe.produkte.find((p) => p.id === id && p.art !== "menge");
     return zeile ? zeile.rabatt : (aboWahl[id] ?? aboListe.standard);
@@ -228,7 +230,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   // Die Teilebörse nutzt shared/versand.js ohne diesen Nachlass.
   const stufe = Number(profile.membership_level);
   const isMember = !!user && stufe >= 1 && stufe <= 3;
-  const mitAbo = aboListe.produkte.length > 0;
+  const mitAbo = aboSichtbar && aboListe.produkte.length > 0;
   const aboProdukte = produkteMitKorbmenge(
     aboListe.produkte,
     items.map((item) => ({ id: item.product.node.id, menge: item.quantity })),
@@ -702,6 +704,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                             <button onClick={() => updateQuantity(item.uid, item.quantity + 1)} disabled={isLoading} className="w-8 h-8 rounded-md border border-border flex items-center justify-center" aria-label="Menge erhöhen"><Plus className="w-3.5 h-3.5" /></button>
                             <button onClick={() => removeItem(item.uid)} disabled={isLoading} className="w-8 h-8 rounded-md flex items-center justify-center text-destructive ml-auto" aria-label="Entfernen"><Trash2 className="w-3.5 h-3.5" /></button>
                           </div>
+                          {aboSichtbar && (
                           <WarenkorbAboZeile
                             produkt={aboProdukt(item)}
                             menge={item.quantity}
@@ -710,6 +713,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                             onStufe={(rabatt) => setAboWahl((alt) => ({ ...alt, [node.id]: rabatt }))}
                             toasterId="warenkorb"
                           />
+                          )}
                         </div>
                       </div>
                     );
@@ -721,8 +725,8 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                   {discount > 0 && !mitAbo && (
                     <p className="text-xs text-primary mb-2">Mitglied {discount} % — {formatPrice(String(memberSaving), currency)} an der Theke</p>
                   )}
-                  <AboKasse ersparnis={aboErsparnis} />
-                  {!allesImAbo && (
+                  {aboSichtbar && <AboKasse ersparnis={aboErsparnis} />}
+                  {aboSichtbar && !allesImAbo && (
                     <button
                       type="button"
                       onClick={() => {
@@ -732,7 +736,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                       }}
                       className="text-xs font-semibold text-primary underline"
                     >
-                      Alle ins Abo
+                      Alle ins Werkstatt-Abo
                     </button>
                   )}
                   <p className="text-xs text-muted-foreground mt-2">
@@ -767,8 +771,8 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                     {gefahrgut.length > 0 && (
                       <p className="text-xs text-muted-foreground">{gefahrgut.map((g) => g.unNr).join(", ")} im Warenkorb</p>
                     )}
-                    {aboAktiv && !mitAbo && aboErsparnis > 0 && (
-                      <p className="text-[11px] text-muted-foreground">Abo-Preise gelten in der Summe, bei Abholung und auf Rechnung.</p>
+                    {aboSichtbar && aboAktiv && !mitAbo && aboErsparnis > 0 && (
+                      <p className="text-[11px] text-muted-foreground">Werkstatt-Abo-Preise gelten in der Summe, bei Abholung und auf Rechnung.</p>
                     )}
                     {mitAbo ? (
                       <>
@@ -833,7 +837,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                     <p className="text-lg font-bold leading-tight tabular-nums">{spedition ? formatPrice(String(total), currency) : formatPrice(String(total + shippingCost), currency)}</p>
                     {spedition && <p className="text-[11px] text-muted-foreground leading-tight">zzgl. Spedition auf Anfrage</p>}
                     {mitAbo && (
-                      <p className="text-[11px] text-muted-foreground leading-tight">inkl. Versand + {formatPrice(String(aboBeitrag), currency)}/Monat Abo</p>
+                      <p className="text-[11px] text-muted-foreground leading-tight">inkl. Versand + {formatPrice(String(aboBeitrag), currency)}/Monat Werkstatt-Abo</p>
                     )}
                   </div>
                   <button

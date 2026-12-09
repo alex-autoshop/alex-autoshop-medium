@@ -16,9 +16,11 @@ import { Grundpreis } from "@/components/Grundpreis";
 import { BaldVerfuegbar, GefahrstoffKompakt } from "@/components/GefahrstoffHinweis";
 import { gefahrstoffVonKnoten, kaufGesperrt } from "../../shared/gefahrstoff.js";
 import { useListenMerken } from "@/lib/listenRueckkehr";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 export function ProductCard({ product, priority = false }: { product: ShopifyProduct; priority?: boolean }) {
   const merken = useListenMerken();
+  const aboSichtbar = useAboSichtbar();
   const addItem = useCartStore((s) => s.addItem);
   const [qty, setQty] = useState(1);
   const [showPrices, setShowPrices] = useState(false);
@@ -185,7 +187,7 @@ export function ProductCard({ product, priority = false }: { product: ShopifyPro
               Varianten wählen
             </Link>
           )}
-          {!gesperrt && (
+          {aboSichtbar && !gesperrt && (
             <Suspense fallback={<div className="min-h-12" />}>
               <AboKnopf produkt={aboProdukt} kurz={breite < 220} />
             </Suspense>

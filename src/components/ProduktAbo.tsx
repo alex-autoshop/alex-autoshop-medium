@@ -241,8 +241,10 @@ function katalogHinweis(anzahl: number, suche: boolean, laedt: boolean) {
 const euro = (n: number) =>
   new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 
-export function ProduktAbo() {
+export function ProduktAbo({ bereich }: { bereich: "lack" | "werkstatt" }) {
   const { user, loading: kontoLaedt } = useAuth();
+  const lack = bereich === "lack";
+  const listenTitel = lack ? "Dein Lackierfarben-Abo" : "Dein Werkstatt-Abo";
   const rueck = useListenRueckkehr();
   const zusatz = rueck?.zusatz;
   const start = useMemo(liste_laden, []);
@@ -253,8 +255,6 @@ export function ProduktAbo() {
   const [suchbegriff, setSuchbegriff] = useState(zusatz?.q || "");
   const [zahlweg, setZahlweg] = useState<"gocardless" | "stripe">("gocardless");
   const [laeuft, setLaeuft] = useState(false);
-  const [farbeAuf, setFarbeAuf] = useState(0);
-  const [farbeStart, setFarbeStart] = useState("");
   const [anmeldung, setAnmeldung] = useState(false);
   const [kategorie, setKategorie] = useState(zusatz?.kat || "alle");
   const [marke, setMarke] = useState(zusatz?.marke || "");
@@ -350,7 +350,7 @@ export function ProduktAbo() {
   }, [blatt]);
 
   useEffect(() => {
-    if (katalogNah) return;
+    if (lack || katalogNah) return;
     const el = katalogRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setKatalogNah(true);
@@ -361,9 +361,9 @@ export function ProduktAbo() {
     }, { rootMargin: "600px 0px" });
     beobachter.observe(el);
     return () => beobachter.disconnect();
-  }, [katalogNah]);
+  }, [katalogNah, lack]);
 
-  const { products: rohProdukte, isLoading, hasMore, fehler } = useVollerKatalog(suchbegriff, katalogNah);
+  const { products: rohProdukte, isLoading, hasMore, fehler } = useVollerKatalog(lack ? "" : suchbegriff, !lack && katalogNah);
   const products = useMemo(
     () => rohProdukte.filter((p) => !istAboKonfigurator(p.node.handle)),
     [rohProdukte],
@@ -455,11 +455,10 @@ export function ProduktAbo() {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-y-8 gap-x-6 items-start [&>*]:min-w-0">
         {/* Auf dem Handy löst sich die Spalte auf: Liste direkt unter dem Rechner, Katalog danach. */}
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8">
-      {/* Eingeklappt ganz oben, damit die Karte nicht unter der Produktliste verschwindet. */}
+      {lack && (
       <WunschfarbenLeiste
         rabatt={15}
-        oeffnen={farbeAuf}
-        start={farbeStart}
+        immerOffen
         onHinzufuegen={(e) => {
           if (produkte.some((p) => p.id === e.id)) {
             setProdukte((alt) => alt.map((p) => (p.id === e.id && istMenge(p) ? { ...p, menge: p.menge + e.menge } : p)));
@@ -471,9 +470,12 @@ export function ProduktAbo() {
           zumAboGelegt(e.handle);
         }}
       />
+      )}
 
-      {/* ── Rabattstufe ───────────────────────────────────────────────── */}
+      {/* ── Rabattstufe, nur Werkstatt-Abo ────────────────────────────── */}
+      {!lack && (
       <div id="abo-stufen" className="order-2 scroll-mt-40 lg:order-none">
+        <h2 className="text-center font-display text-2xl sm:text-3xl mb-1">Werkstatt-Abo</h2>
         <p className="text-center text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-4">
           Die drei Stufen
         </p>
@@ -499,8 +501,10 @@ export function ProduktAbo() {
           Die Stufe wählst du direkt bei jedem Produkt.
         </p>
       </div>
+      )}
 
         {/* ── Produkte suchen und hinzufügen ──────────────────────────── */}
+        {!lack && (
         <div ref={katalogRef} className="card-tilt hover:translate-y-0 order-2 p-3 sm:p-4 lg:order-none lg:p-5">
           <h3 className="text-lg mb-1">Produkte auswählen</h3>
           <p className="text-sm text-muted-foreground mb-4">
@@ -568,6 +572,7 @@ export function ProduktAbo() {
             <p className="text-sm text-destructive pt-3">{fehler}</p>
           )}
         </div>
+        )}
         </div>
 
         {/* ── Abo-Liste und Rechner ───────────────────────────────────── */}
@@ -580,7 +585,7 @@ export function ProduktAbo() {
           <div className="card-tilt hover:translate-y-0 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-4">
               <h3 className="text-lg inline-flex items-center gap-2">
-                <ShoppingBasket className="w-5 h-5 text-primary" /> Deine Abo-Liste
+                <ShoppingBasket className="w-5 h-5 text-primary" /> {listenTitel}
               </h3>
               <span className="text-sm font-semibold tabular-nums">{produkte.length}</span>
             </div>
@@ -588,7 +593,9 @@ export function ProduktAbo() {
             {produkte.length === 0 ? (
               <p className="flex items-start gap-2 text-sm text-muted-foreground py-4">
                 <Package className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                Noch nichts drin. Such links ein Produkt und klick auf „Hinzufügen".
+                {lack
+                  ? "Noch nichts drin. Trag oben deinen Monatsbedarf ein und klick auf „Ins Lackierfarben-Abo“."
+                  : "Noch nichts drin. Such links ein Produkt und klick auf „Hinzufügen“."}
               </p>
             ) : (
               <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
@@ -711,7 +718,7 @@ export function ProduktAbo() {
           >
             <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
               <h3 id="abo-blatt-titel" className="text-lg inline-flex items-center gap-2">
-                <ShoppingBasket className="w-5 h-5 text-primary" /> Deine Abo-Liste
+                <ShoppingBasket className="w-5 h-5 text-primary" /> {listenTitel}
               </h3>
               <button
                 type="button"

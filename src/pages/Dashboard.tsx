@@ -340,12 +340,12 @@ function MitgliedschaftTab({ level, profile }: {
 
         {!DIENSTLEISTUNG_BUCHBAR && level === 0 && (
           <div className="rounded-xl border border-primary/40 bg-primary/5 p-5">
-            <p className="font-semibold mb-1">Aktuell gibt es das Produkt-Abo</p>
+            <p className="font-semibold mb-1">Lackierfarben-Abo und Werkstatt-Abo</p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              Du suchst dir die Produkte aus, die du regelmäßig brauchst, und wählst für jedes
-              selbst 15 %, 28 % oder 40 %. Der Beitrag ist die Summe dieser Stufen.
+              Farbe nach Monatsbedarf, oder Shop-Produkte mit 15 %, 28 % oder 40 %.
+              Der Beitrag ist die Summe der Positionen.
             </p>
-            <Link to="/mitgliedschaft" className="btn-primary text-sm">Produkt-Abo ansehen →</Link>
+            <Link to="/mitgliedschaft" className="btn-primary text-sm">Abos ansehen →</Link>
           </div>
         )}
 

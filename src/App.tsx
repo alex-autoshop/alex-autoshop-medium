@@ -19,6 +19,7 @@ import { Besuch } from "@/components/Besuch";
 import { CookieConsent } from "@/components/CookieConsent";
 import { AboUebersicht } from "@/components/AboUebersicht";
 import { AboRueckkehr } from "@/components/AboAnmeldung";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 const Toaster = lazySeite(() => import("sonner").then((m) => ({ default: m.Toaster })));
 const Home = lazySeite(() => import("@/pages/Home"));
@@ -244,6 +245,12 @@ function SpaeterToaster() {
   );
 }
 
+function AboLeiste() {
+  const zeigen = useAboSichtbar();
+  if (!zeigen) return null;
+  return <AboUebersicht />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -277,6 +284,8 @@ export default function App() {
                     <Route path="/produkt/:handle" element={<ProductDetail />} />
                     <Route path="/warenkorb" element={<Warenkorb />} />
                     <Route path="/mitgliedschaft" element={<Mitgliedschaft />} />
+                    <Route path="/mitgliedschaft/lackierfarben-abo" element={<Mitgliedschaft />} />
+                    <Route path="/mitgliedschaft/werkstatt-abo" element={<Mitgliedschaft />} />
                     <Route path="/teile/:slug" element={<TeileboerseTor><TeilArtikel /></TeileboerseTor>} />
                     <Route path="/teileboerse/artikel" element={<TeileboerseTor><TeilArtikel /></TeileboerseTor>} />
                     <Route path="/teileboerse" element={<TeileboerseTor><Teileportal /></TeileboerseTor>} />
@@ -330,7 +339,7 @@ export default function App() {
                     Zeile. Solange nichts eingehaengt ist, entsteht auch keine
                     neue Chat-Sitzung mehr. */}
                 <CookieConsent />
-                <AboUebersicht />
+                <AboLeiste />
               </div>
             } />
           </Routes>

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { SHOP_INFO } from "@/data/shopInfo";
 import { useTeileboerseSichtbar } from "@/lib/teileboerseSichtbar";
 import { DIENSTLEISTUNG_BUCHBAR } from "../../shared/mitgliedspreise.js";
-import { PRODUKT_ABO_PREISE } from "../../shared/produktabo.js";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 import { BELIEBTE_ANFRAGE } from "../../shared/beliebte-produkte.js";
 import { labelFuer } from "../../shared/listen-zustand.js";
 import { ListenRahmen } from "@/lib/listenRueckkehr";
@@ -21,9 +21,6 @@ import { ListenRahmen } from "@/lib/listenRueckkehr";
 const MembershipCards = DIENSTLEISTUNG_BUCHBAR
   ? lazy(() => import("@/components/MembershipCards").then((m) => ({ default: m.MembershipCards })))
   : null;
-
-const euro = (n: number) =>
-  new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -48,15 +45,20 @@ const USPS = [
   {
     icon: BadgePercent,
     title: "Rabatt bis 40 %",
-    text: "Du wählst den Rabatt pro Produkt. Mindestlaufzeit 3 Monate, danach monatlich kündbar.",
-    badge: "3 Monate Mindestlaufzeit",
+    text: "Mitglieder sparen im Shop auf Lack und Werkstattbedarf.",
+    badge: "Für Mitglieder",
   },
 ];
 
 export default function Home() {
   const { products, isLoading, error } = useProducts({ pageSize: BELIEBTE_ANFRAGE, einbettung: "home" });
   const { sichtbar: teileSichtbar } = useTeileboerseSichtbar();
-  const usps = teileSichtbar ? USPS : USPS.filter((usp) => usp.title !== "Teile per Kennzeichen");
+  const aboSichtbar = useAboSichtbar();
+  const usps = (teileSichtbar ? USPS : USPS.filter((usp) => usp.title !== "Teile per Kennzeichen")).map((usp) => (
+    usp.title === "Rabatt bis 40 %" && aboSichtbar
+      ? { ...usp, text: "Du wählst den Rabatt pro Produkt. Mindestlaufzeit 3 Monate, danach monatlich kündbar.", badge: "3 Monate Mindestlaufzeit" }
+      : usp
+  ));
 
   return (
     <ListenRahmen label={labelFuer("/", "")} bereit={products.length > 0 || !isLoading}>
@@ -174,19 +176,30 @@ export default function Home() {
             <h2 className="text-2xl sm:text-3xl mb-3">Ein Lieferant für deine ganze Werkstatt.</h2>
             <p className="text-muted-foreground">
               Lack und Werkstattbedarf im Shop — mit bis zu 40% Mitglieder-Rabatt.
-              {teileSichtbar ? " Die Teilebörse hat einen Preis für alle." : ""} Mindestlaufzeit 3 Monate, danach monatlich kündbar. Keine Mindestabnahme.
+              {teileSichtbar ? " Die Teilebörse hat einen Preis für alle." : ""}
+              {aboSichtbar ? " Mindestlaufzeit 3 Monate, danach monatlich kündbar. Keine Mindestabnahme." : ""}
             </p>
           </motion.div>
           {MembershipCards ? (
             <Suspense fallback={null}>
               <MembershipCards />
             </Suspense>
-          ) : (
+          ) : aboSichtbar ? (
             <div className="max-w-xl mx-auto text-center">
-              <p className="text-muted-foreground mb-6">
-                Pro Produkt im Monat: {euro(PRODUKT_ABO_PREISE[15])} bei 15 %, {euro(PRODUKT_ABO_PREISE[28])} bei 28 %, {euro(PRODUKT_ABO_PREISE[40])} bei 40 %.
-              </p>
-              <Link to="/mitgliedschaft" className="btn-gold-bright text-lg px-8">Zum Produkt-Abo</Link>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Link to="/mitgliedschaft/lackierfarben-abo" className="btn-gold-bright text-lg px-8">Lackierfarben-Abo</Link>
+                <Link to="/mitgliedschaft/werkstatt-abo" className="btn-outline text-lg px-8">Werkstatt-Abo</Link>
+              </div>
+            </div>
+          ) : (
+            <p className="max-w-xl mx-auto text-center text-muted-foreground">
+              Mitglieder sparen im Shop auf Lack und Werkstattbedarf. Mit bezahlter Mitgliedschaft ist der Versand im Shop kostenlos.
+            </p>
+          )}
+          {aboSichtbar && MembershipCards && (
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+              <Link to="/mitgliedschaft/lackierfarben-abo" className="btn-outline">Lackierfarben-Abo</Link>
+              <Link to="/mitgliedschaft/werkstatt-abo" className="btn-outline">Werkstatt-Abo</Link>
             </div>
           )}
           <motion.div {...fadeUp} className="text-center mt-8">

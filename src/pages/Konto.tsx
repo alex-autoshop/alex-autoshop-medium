@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { Seo } from "@/components/Seo";
 import { useAuth } from "@/context/AuthContext";
 import { useTeileboerseSichtbar } from "@/lib/teileboerseSichtbar";
-import { ABO_KONTO_HINWEIS } from "../../shared/abo-konto.js";
 import { aboZielLesen, aboZielVergessen } from "@/lib/aboListe";
 import { anmeldungBegonnen } from "@/lib/besuch";
 
@@ -97,9 +96,7 @@ export default function Konto() {
         if (error) return toast.error("Registrierung fehlgeschlagen", { description: error });
         if (needsConfirmation) {
           toast.success("Konto erstellt!", {
-            description: abo
-              ? "Bitte bestätige den Link in deiner E-Mail. Deine Abo-Liste bleibt erhalten."
-              : "Bitte bestätige den Link in deiner E-Mail, dann kannst du dich anmelden.",
+            description: "Bitte bestätige den Link in deiner E-Mail, dann kannst du dich anmelden.",
           });
         } else {
           toast.success("Konto erstellt!");
@@ -125,11 +122,6 @@ export default function Konto() {
             : mode === "vergessen" ? "Passwort vergessen"
             : "Neues Passwort"}
         </h1>
-        {abo && mode !== "neu" && (
-          <p className="text-sm leading-relaxed rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 mb-4">
-            {ABO_KONTO_HINWEIS} Deine Abo-Liste bleibt erhalten.
-          </p>
-        )}
         <p className="text-muted-foreground text-sm mb-6">
           {mode === "login"
             ? (teileSichtbar ? "Melde dich an für Teilebörse & Mitgliederbereich." : "Melde dich an für den Mitgliederbereich.")

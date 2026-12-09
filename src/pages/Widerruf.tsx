@@ -1,6 +1,7 @@
 import { Seo } from "@/components/Seo";
 import { SHOP_INFO } from "@/data/shopInfo";
 import { VertragsErklaerung } from "@/components/VertragsErklaerung";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 /**
  * Widerrufsbelehrung nach dem Muster der Anlage 1 und 3 zu Art. 246a EGBGB,
@@ -8,6 +9,7 @@ import { VertragsErklaerung } from "@/components/VertragsErklaerung";
  * Produkt-Abo), plus Widerrufsfunktion nach § 356a BGB.
  */
 export default function Widerruf() {
+  const aboSichtbar = useAboSichtbar();
   const anschrift = (
     <>
       <strong>Alex Autoshop</strong>, Inhaber {SHOP_INFO.owner}, {SHOP_INFO.street}, {SHOP_INFO.zip} {SHOP_INFO.city},
@@ -96,7 +98,7 @@ export default function Widerruf() {
           kein Widerrufsausschluss, kann aber Wertersatz auslösen.</em>
         </p>
 
-        <h2>B. Widerrufsbelehrung für Mitgliedschaft und Produkt-Abo (Dienstleistungen)</h2>
+        <h2>B. Widerrufsbelehrung für {aboSichtbar ? "Mitgliedschaft, Lackierfarben-Abo und Werkstatt-Abo" : "die Mitgliedschaft"} (Dienstleistungen)</h2>
         <h3>Widerrufsrecht</h3>
         <p>
           Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu
