@@ -134,6 +134,11 @@ test("Kundentexte bleiben sachlich", () => {
   assert.equal(formular.includes("Verkauf nur an Gewerbetreibende"), false);
   assert.equal(seite.includes("Verkauf nur an Gewerbetreibende"), false);
   assert.match(seite, /GROSSKUNDEN_LEAD/);
+  assert.equal(seite.includes("Staffeln auf den Nettopreis"), false);
+  assert.equal(seite.includes("STAFFEL_HINWEIS"), false);
+  assert.equal(seite.includes("staffelZeilen"), false);
+  assert.equal(seite.includes("Keine Staffel gibt es"), false);
+  assert.equal(seite.includes("Die Stufen stehen unten"), false);
   assert.match(formular, /Ich kaufe als Gewerbetreibender\./);
   assert.match(formular, /Preise netto, zuzüglich gesetzlicher MwSt\./);
   for (const datei of [
