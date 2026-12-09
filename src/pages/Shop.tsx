@@ -30,6 +30,9 @@ import { PRODUKTLISTE_ID, SHOP_LISTE_ABSTAND, zumProduktanfang } from "@/lib/pro
 import { Grundpreis } from "@/components/Grundpreis";
 import { cn } from "@/lib/utils";
 import { sucheAusgefuehrt } from "@/lib/besuch";
+import { istAusgeblendet } from "@/lib/ausgeblendet";
+import { useProduktIndex } from "@/lib/produktIndex";
+import { ordneTreffer } from "../../shared/shop-suche.js";
 
 // Eigene-Farbe-Konfiguratoren: ganz oben, wenn man den Shop betritt.
 const FEATURED_HANDLES = [
@@ -38,33 +41,6 @@ const FEATURED_HANDLES = [
   "individuellen-lackstift-bestellen-20ml",
   "lackstift-wunschfarbe-20ml-pinsel-nadel",
 ];
-
-// Produkte die komplett ausgeblendet werden (FRIZ + grau UBS)
-const HIDDEN_HANDLES = new Set<string>([
-  "friz-2k-klarlack-glanzender-schutz-fur-perfekten-finish",
-  "friz-harter-10",
-  "friz-2k-harter-25-standard-harter-fur-klarlack-und-2k-lacke",
-  "friz-silikonentferner-mild",
-  "friz-silikonentferner-mild-1",
-  "friz-ubs-steinschlagschutz-schwarz-robuster-schutz-uberlackierbar",
-  "friz-ubs-steinschlagschutz-robuster-schutz-uberlackierbar-vielseitig",
-  "friz-multi-spachtel-rot",
-  "friz-profi-pe-multi-green",
-  "friz-2k-acrylverdunnung-n-5-liter",
-  "friz-nitroverdunnung-5l",
-  "friz-bc-verdunnung-5l",
-  "friz-silikonentferner-5l",
-  "friz-1k-dickschicht-grundierung-weiss",
-  "friz-1k-dickschicht-grundierung-schwarz",
-  "friz-1k-dickschicht-grundierung",
-  "friz-1k-klarlack-glanzend",
-  "friz-rallye-spray-schwarz-matt",
-  "friz-schleifpaste-perfect-heavy-cut-250-g",
-  "hochglanz-antihologramm-politur-750g-friz",
-  "schleifpaste-perfect-heavy-cut-750g-silikonfrei-friz",
-  "schleifpaste-perfect-heavy-cut-friz",
-  "troton-ubs-steinschlagschutz-korrosionsschutz-unterbodenschutz-grau-500ml",
-]);
 
 const PRODUCT_PRIORITY: string[] = [
   "mipa-cc9-2k-hs-klarlack-5l",
@@ -111,11 +87,6 @@ const PRODUCT_PRIORITY: string[] = [
   "mipa-mipatherm-silber-hitzebestandiger-lack-bis-800-c-400-ml-spraydose",
   "mipa-mipatherm-hitzebestandiger-lack-bis-800-c-400-ml-spraydose",
 ];
-
-const isFrizProduct = (handle: string) =>
-  handle.includes("friz") ||
-  handle.startsWith("hochglanz-antihologramm-politur") ||
-  handle.startsWith("schleifpaste-perfect-heavy-cut");
 
 // Markenerkennung (Titel/Handle/vendor) liegt in @/lib/marken.
 export { brandOf };
@@ -232,22 +203,30 @@ export default function Shop() {
   const activeCategory = category ? getCategoryBySlug(category) : undefined;
   const parentCategory = category ? getParentCategory(category) : undefined;
 
-  // Kompletten Katalog laden, damit die
-  // Markensortierung über ALLE Produkte greift und nicht nur über die erste Seite.
-  // In einer Kategorie zuerst die Shopify-Collection, sonst die Regel-Suche.
+  // Ohne Suche: Kategorie oder der ganze Shop wie bisher.
+  // Mit Suche: der Katalog liegt einmal im Speicher. Die Storefront-Suche
+  // behandelt „HS679“ als ein Wort, deshalb filtert „679“ hier lokal.
   const sucheText = submittedSearch.trim();
-  const { products, isLoading, error, hasNextPage, loadMore } = useProducts({
-    suche: sucheText,
-    query: sucheText ? "" : (activeCategory?.query ?? ""),
-    collectionHandle: sucheText ? undefined : activeCategory?.slug,
+  const katalog = useProduktIndex();
+  const browse = useProducts({
+    query: activeCategory?.query ?? "",
+    collectionHandle: activeCategory?.slug,
     pageSize: 100,
     loadAll: true,
-    einbettung: sucheText
-      ? `shop::${sucheText}`
-      : activeCategory
-        ? `kollektion:${activeCategory.slug}:empfohlen`
-        : "shop::",
+    einbettung: activeCategory
+      ? `kollektion:${activeCategory.slug}:empfohlen`
+      : "shop::",
   });
+  const ranked = useMemo(
+    () => (sucheText ? ordneTreffer(katalog.products, sucheText) : null),
+    [katalog.products, sucheText],
+  );
+  const suchAktiv = ranked != null;
+  const products = suchAktiv ? ranked : browse.products;
+  const isLoading = suchAktiv ? katalog.isLoading && katalog.products.length === 0 : browse.isLoading;
+  const error = suchAktiv ? katalog.error : browse.error;
+  const hasNextPage = suchAktiv ? false : browse.hasNextPage;
+  const loadMore = browse.loadMore;
 
   // Featured konfigurator products
   const [featured, setFeatured] = useState<ShopifyProduct[]>([]);
@@ -274,8 +253,7 @@ export default function Shop() {
   const showFeatured = !category && !submittedSearch.trim();
 
   const gridProducts = products.filter((p) => {
-    if (HIDDEN_HANDLES.has(p.node.handle)) return false;
-    if (isFrizProduct(p.node.handle)) return false;
+    if (istAusgeblendet(p.node.handle)) return false;
     if (showFeatured && FEATURED_HANDLES.includes(p.node.handle)) return false;
     return true;
   });
@@ -312,6 +290,7 @@ export default function Shop() {
    *  die Sortierung gilt jeweils innerhalb der Gruppe und über die ganze Liste. */
   const sortedGridProducts = useMemo(() => {
     if (vergleich) return vergleich.produkte as ShopifyProduct[];
+    if (suchAktiv && sortMode === "empfohlen") return filteredProducts;
     const vergleichen = (a: ShopifyProduct, b: ShopifyProduct) => {
       if (sortMode === "preis-auf") return productPrice(a) - productPrice(b);
       if (sortMode === "preis-ab") return productPrice(b) - productPrice(a);
@@ -334,7 +313,7 @@ export default function Shop() {
     };
     if (category === OEL_KATEGORIE && !submittedSearch.trim()) return oeleVorFiltern(filteredProducts, vergleichen);
     return [...filteredProducts].sort(vergleichen);
-  }, [filteredProducts, sortMode, category, submittedSearch, vergleich]);
+  }, [filteredProducts, sortMode, category, submittedSearch, vergleich, suchAktiv]);
 
   const filterTrennung = useMemo(() => {
     if (vergleich || category !== OEL_KATEGORIE || submittedSearch.trim()) return undefined;
@@ -403,6 +382,17 @@ export default function Shop() {
           });
         }}
         inputRef={inputRef}
+        onAbsenden={() => {
+          schreibe({
+            brands: [],
+            tags: [],
+            priceMax: null,
+            onlyAvailable: false,
+            q: search.trim(),
+            sort: sortMode,
+          });
+          zumProduktanfang(document.getElementById(PRODUKTLISTE_ID));
+        }}
         kategorieLabel={activeCategory?.label}
         kategorieSlug={category}
         marken={marken}

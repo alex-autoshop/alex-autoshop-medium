@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, ChevronDown, X, Check, SlidersHorizontal } from "lucide-react";
 import { categoryPath, menueLinks, navCategories, type ShopLink } from "@/lib/categories";
 import { MarkenLeiste } from "@/components/MarkenLeiste";
+import { Suchvorschlaege } from "@/components/Suchvorschlaege";
+import { useSuchvorschlaege } from "@/lib/suchvorschlaege";
 import { cn } from "@/lib/utils";
 
 /** Misst den Kopf und hält die Leiste direkt darunter, ohne etwas zu verdecken. */
@@ -220,6 +222,7 @@ export function ProduktSuchleiste({
   marken,
   markenWerte,
   onMarke,
+  onAbsenden,
   ganzSuche,
   rand = "shop",
 }: {
@@ -233,14 +236,70 @@ export function ProduktSuchleiste({
   marken: { name: string; anzahl: number }[];
   markenWerte: string[];
   onMarke: (name: string) => void;
+  /** Enter und „Alle Ergebnisse“: die Suche sofort ausführen. */
+  onAbsenden?: () => void;
   /** Link, der die gleiche Suche im ganzen Shop öffnet. */
   ganzSuche?: string;
   /** Negativer Rand, damit der Hintergrund die Seitenpolster mit abdeckt. */
   rand?: "shop" | "seite";
 }) {
+  const navigate = useNavigate();
   const { leisteRef, klebt } = useKlebeLeiste();
   const eigen = useRef<HTMLInputElement>(null);
   const feld = inputRef ?? eigen;
+  const listboxId = useId();
+  const { eintraege, laedt } = useSuchvorschlaege(suche);
+  const [fokus, setFokus] = useState(false);
+  const [zu, setZu] = useState(false);
+  const [aktiv, setAktiv] = useState(-1);
+  const beruehrt = useRef(false);
+  const offen = fokus && suche.trim().length >= 2 && !zu;
+
+  useEffect(() => {
+    setZu(false);
+    setAktiv(-1);
+  }, [suche]);
+
+  const alleErgebnisse = () => {
+    setZu(true);
+    setAktiv(-1);
+    onAbsenden?.();
+  };
+
+  const taste = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      if (!offen) return;
+      e.preventDefault();
+      setZu(true);
+      setAktiv(-1);
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (suche.trim().length < 2) return;
+      e.preventDefault();
+      setZu(false);
+      const letzte = eintraege.length - 1;
+      if (letzte < 0) return;
+      setAktiv((aktuell) => {
+        if (e.key === "ArrowDown") return aktuell >= letzte ? 0 : aktuell + 1;
+        return aktuell <= 0 ? letzte : aktuell - 1;
+      });
+      return;
+    }
+    if (e.key === "Enter") {
+      const ziel = aktiv >= 0 ? eintraege[aktiv] : undefined;
+      if (offen && ziel?.href) {
+        e.preventDefault();
+        setZu(true);
+        navigate(ziel.href);
+        return;
+      }
+      if (suche.trim()) {
+        e.preventDefault();
+        alleErgebnisse();
+      }
+    }
+  };
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -265,17 +324,45 @@ export function ProduktSuchleiste({
       )}
     >
       <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-3">
-        <div className="flex w-full flex-col gap-2 rounded-2xl border px-2 py-1 sm:flex-row sm:items-center lg:px-3 lg:py-2 bg-card border-border/80 shadow-[0_2px_12px_rgba(0,0,0,0.06)] lg:w-[min(100%,34rem)] lg:shrink-0">
+        <form
+          role="search"
+          className="relative flex w-full flex-col gap-2 rounded-2xl border px-2 py-1 sm:flex-row sm:items-center lg:px-3 lg:py-2 bg-card border-border/80 shadow-[0_2px_12px_rgba(0,0,0,0.06)] lg:w-[min(100%,34rem)] lg:shrink-0"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (suche.trim()) alleErgebnisse();
+          }}
+        >
           <div className="relative min-w-0 flex-1 group">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 lg:left-4 lg:w-[18px] lg:h-[18px] text-muted-foreground transition-colors duration-200 group-focus-within:text-primary" />
             <input
               ref={feld}
               value={suche}
               onChange={(e) => onSuche(e.target.value)}
+              onKeyDown={taste}
+              onFocus={() => setFokus(true)}
+              onBlur={() => {
+                window.setTimeout(() => {
+                  if (beruehrt.current) {
+                    beruehrt.current = false;
+                    return;
+                  }
+                  setFokus(false);
+                }, 180);
+              }}
               placeholder="Produkt suchen …"
-              className="w-full min-w-0 h-10 lg:h-[44px] pl-9 pr-9 lg:pl-10 lg:pr-10 rounded-xl border-0 text-sm bg-transparent outline-none transition-all duration-200 placeholder:text-muted-foreground/50"
+              enterKeyHint="search"
+              inputMode="search"
+              className="w-full min-w-0 h-10 lg:h-[44px] pl-9 pr-9 lg:pl-10 lg:pr-10 rounded-xl border-0 text-base lg:text-sm bg-transparent outline-none transition-all duration-200 placeholder:text-muted-foreground/50"
               aria-label="Produktsuche"
+              aria-autocomplete="list"
+              aria-expanded={offen}
+              aria-controls={offen ? listboxId : undefined}
+              aria-activedescendant={offen && aktiv >= 0 ? `${listboxId}-opt-${aktiv}` : undefined}
+              role="combobox"
               autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
             />
             <AnimatePresence>
               {suche ? (
@@ -313,7 +400,19 @@ export function ProduktSuchleiste({
             activeSlug={kategorieSlug}
             zu={kategorieZu}
           />
-        </div>
+          {offen && (eintraege.length > 0 || laedt) && (
+            <Suchvorschlaege
+              id={listboxId}
+              eintraege={eintraege}
+              laedt={laedt}
+              aktiv={aktiv}
+              onAktiv={setAktiv}
+              onBeruehren={() => { beruehrt.current = true; }}
+              onSchliessen={() => setZu(true)}
+              onAlle={alleErgebnisse}
+            />
+          )}
+        </form>
         <div className="flex items-center gap-2 min-w-0 lg:flex-1">
           <span className="hidden lg:inline shrink-0 text-xs font-bold uppercase tracking-wide text-muted-foreground">Marke</span>
           <div className="min-w-0 flex-1">

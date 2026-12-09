@@ -168,8 +168,8 @@
           } else if (p === "/shop" || p.indexOf("/shop/") === 0) {
             var suche = (q.get("q") || "").trim();
             var kat = p === "/shop" ? "" : decodeURIComponent(p.split("/")[2] || "");
-            if (suche) url = "/api/katalog?was=produkte&first=100&suche=" + encodeURIComponent(suche);
-            else if (kat) url = "/api/katalog?was=kollektion&handle=" + encodeURIComponent(kat) + "&first=100&sort=empfohlen";
+            // Freitext filtert der Shop lokal. Die alte Phrase-Suche trifft „679“ in „HS679“ nicht.
+            if (kat && !suche) url = "/api/katalog?was=kollektion&handle=" + encodeURIComponent(kat) + "&first=100&sort=empfohlen";
             else url = "/api/katalog?was=produkte&first=100";
           }
           if (!url) return;
