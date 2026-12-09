@@ -5,6 +5,7 @@ import {
   AUSSCHLUSS_HANDLES,
   BRANCHEN,
   GROSSKUNDEN_BESCHREIBUNG,
+  GROSSKUNDEN_LEAD,
   NUR_GEWERBE,
   PALETTE_HINWEIS,
   STAFFEL_HINWEIS,
@@ -127,6 +128,14 @@ test("Kundentexte bleiben sachlich", () => {
   assert.match(texte, /Vorkasse/);
   assert.match(texte, /14 Tagen/);
   assert.match(texte, /Warenkorb/);
+  assert.match(GROSSKUNDEN_LEAD, /Verkauf nur an Gewerbetreibende/);
+  const formular = readFileSync(new URL("../src/components/GrosskundenFormular.tsx", import.meta.url), "utf8");
+  const seite = readFileSync(new URL("../src/pages/Grosskunden.tsx", import.meta.url), "utf8");
+  assert.equal(formular.includes("Verkauf nur an Gewerbetreibende"), false);
+  assert.equal(seite.includes("Verkauf nur an Gewerbetreibende"), false);
+  assert.match(seite, /GROSSKUNDEN_LEAD/);
+  assert.match(formular, /Ich kaufe als Gewerbetreibender\./);
+  assert.match(formular, /Preise netto, zuzüglich gesetzlicher MwSt\./);
   for (const datei of [
     "../src/pages/Grosskunden.tsx",
     "../src/components/GrosskundenKatalog.tsx",

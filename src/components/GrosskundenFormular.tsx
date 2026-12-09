@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { anfragePruefen, BRANCHEN, dateiPruefen, NUR_GEWERBE } from "../../shared/grosskunden.js";
+import { anfragePruefen, BRANCHEN, dateiPruefen } from "../../shared/grosskunden.js";
 
 function Feld({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -106,7 +106,7 @@ export function GrosskundenFormular({ vorbelegt }: { vorbelegt?: string }) {
   return (
     <form id="anmelden" onSubmit={senden} className="card-tilt hover:translate-y-0 p-6 sm:p-8 scroll-mt-28">
       <h2 className="text-2xl mb-1.5">Gewerbekonto beantragen</h2>
-      <p className="text-sm text-muted-foreground mb-6 leading-relaxed">{NUR_GEWERBE}</p>
+      <p className="text-sm text-muted-foreground mb-6 leading-relaxed">Preise netto, zuzüglich gesetzlicher MwSt.</p>
 
       <div className="grid sm:grid-cols-2 gap-4">
         <Feld label="Firma">
@@ -163,7 +163,7 @@ export function GrosskundenFormular({ vorbelegt }: { vorbelegt?: string }) {
           onChange={(e) => setz("gewerbe", e.target.checked)}
         />
         <span className="text-sm leading-relaxed">
-          Ich kaufe als Gewerbetreibender. {NUR_GEWERBE} Hinweise stehen in der{" "}
+          Ich kaufe als Gewerbetreibender. Preise netto, zuzüglich gesetzlicher MwSt. Hinweise stehen in der{" "}
           <Link to="/datenschutz" className="text-primary underline underline-offset-2">Datenschutzerklärung</Link>.
         </span>
       </label>

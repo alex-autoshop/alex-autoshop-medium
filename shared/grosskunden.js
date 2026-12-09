@@ -353,7 +353,7 @@ export function anfragePruefen(roh) {
   if (strasse.length < 3) fehler.push("Bitte die Lieferstraße angeben.");
   if (!/^\d{5}$/.test(plz)) fehler.push("Die Lieferung geht nur an eine deutsche Postleitzahl.");
   if (ort.length < 2) fehler.push("Bitte den Lieferort angeben.");
-  if (!gewerbe) fehler.push("Verkauf nur an Gewerbetreibende. Bitte das bestätigen.");
+  if (!gewerbe) fehler.push("Bitte bestätigen, dass du als Gewerbetreibender kaufst.");
 
   return {
     ok: fehler.length === 0,
