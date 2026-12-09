@@ -4,9 +4,8 @@
  * und ruft die Admin-API nicht auf.
  *
  * b2b setzt die SQL-Funktion approve_grosskunden_anfrage, nicht dieser Endpunkt.
+ * Dateiname mit "_" — kein eigener Endpunkt. Aufgerufen von api/grosskunden.js.
  */
-
-export const config = { runtime: "nodejs", maxDuration: 20 };
 
 import { adminAusRequest } from "./_grosskunden-auth.js";
 import { gewerbeTagSetzen, tagSchalter } from "./_grosskunden-shopify.js";

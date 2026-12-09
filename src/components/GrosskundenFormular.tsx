@@ -69,10 +69,11 @@ export function GrosskundenFormular({ vorbelegt }: { vorbelegt?: string }) {
       }
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
-      const antwort = await fetch("/api/grosskunden-anfrage", {
+      const antwort = await fetch("/api/grosskunden", {
         method: "POST",
         headers,
         body: JSON.stringify({
+          aktion: "anfrage",
           ...werte,
           datei: { name: datei.name, inhalt: dateiCheck.basis64 },
         }),

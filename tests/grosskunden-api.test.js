@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import anfrage from "../api/grosskunden-anfrage.js";
-import palette from "../api/grosskunden-palette.js";
-import freigabe from "../api/grosskunden-freigabe.js";
+import anfrage from "../api/_grosskunden-anfrage.js";
+import palette from "../api/_grosskunden-palette.js";
+import freigabe from "../api/_grosskunden-freigabe.js";
+import { readFileSync, readdirSync } from "node:fs";
 
 function res() {
   return {
@@ -221,6 +222,15 @@ test("Mit Schalter baut der Entwurf den Staffelrabatt, ohne das echte Konto", as
     else process.env.RESEND_API_KEY = vorher.resend;
     zurueck();
   }
+});
+
+test("Nur eine Edge-Funktion, damit das Funktionslimit hält", () => {
+  const dateien = readdirSync(new URL("../api", import.meta.url))
+    .filter((name) => name.startsWith("grosskunden"));
+  assert.deepEqual(dateien, ["grosskunden.js"]);
+  const quelle = readFileSync(new URL("../api/grosskunden.js", import.meta.url), "utf8");
+  assert.match(quelle, /runtime:\s*"edge"/);
+  assert.equal(quelle.includes("runtime: \"nodejs\""), false);
 });
 
 test("Ohne Freigabe keine Palettenanfrage, Tag bleibt aus", async () => {

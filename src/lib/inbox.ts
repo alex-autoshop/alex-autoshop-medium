@@ -151,10 +151,10 @@ async function grosskundenEntscheid(id: string, fn: "approve_grosskunden_anfrage
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (token) {
-      await fetch("/api/grosskunden-freigabe", {
+      await fetch("/api/grosskunden", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ anfrageId: id }),
+        body: JSON.stringify({ aktion: "freigabe", anfrageId: id }),
       }).catch(() => null);
     }
   }

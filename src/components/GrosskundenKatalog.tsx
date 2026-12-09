@@ -295,10 +295,10 @@ export default function GrosskundenKatalog({ vorschau = false }: { vorschau?: bo
     }
     setSendet(true);
     try {
-      const antwort = await fetch("/api/grosskunden-palette", {
+      const antwort = await fetch("/api/grosskunden", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-        body: JSON.stringify({ plz, positionen }),
+        body: JSON.stringify({ aktion: "palette", plz, positionen }),
       });
       const daten = await antwort.json().catch(() => ({}));
       if (!antwort.ok) {

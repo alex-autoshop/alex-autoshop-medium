@@ -2,9 +2,10 @@
  * Großkunden-Registrierung.
  * Prüft die Felder, die USt-IdNr. über VIES und legt die Anfrage ab.
  * Setzt kein b2b und ruft die Admin-API nicht auf.
+ *
+ * Dateiname mit "_" — kein eigener Endpunkt. Aufgerufen von api/grosskunden.js,
+ * weil der Tarif höchstens 12 Serverless-Funktionen zulässt.
  */
-
-export const config = { runtime: "nodejs", maxDuration: 30 };
 
 import { anfragePruefen, dateiPruefen } from "../shared/grosskunden.js";
 import { viesPruefen } from "./_vies.js";

@@ -4,9 +4,9 @@
  * Der Bestellentwurf entsteht nur, wenn GROSSKUNDEN_PALETTE=1.
  * Sonst werden die Positionen gespeichert und der Inhaber bekommt die Mail.
  * Preise und Rabatte rechnet der Server. Angaben aus dem Browser zählen nicht.
+ *
+ * Dateiname mit "_" — kein eigener Endpunkt. Aufgerufen von api/grosskunden.js.
  */
-
-export const config = { runtime: "nodejs", maxDuration: 30 };
 
 import {
   PALETTE_HINWEIS,
