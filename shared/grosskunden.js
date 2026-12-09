@@ -30,6 +30,50 @@ export const PALETTE_HINWEIS =
 
 export const BRANCHEN = ["Lackierer", "Werkstatt", "Händler", "Sonstiges"];
 
+/**
+ * Marken für die Händlerkatalog-Anfrage.
+ * Quelle: audit/seo-produkte.csv. Erkennung über Titel und Handle, sonst das
+ * Herstellerfeld, wenn es eine Produktmarke ist. Nur Marken mit mindestens
+ * zwei Artikeln. Eigenmarken, SATA und Bezugsquellen stehen nicht in der Liste.
+ * Der Katalog wird nicht automatisch verschickt.
+ */
+export const HAENDLER_MARKEN = [
+  "3M",
+  "Anest Iwata",
+  "Baslac",
+  "Beaven",
+  "Caramba",
+  "Castrol",
+  "Colad",
+  "Cromax",
+  "Dr. Wack",
+  "EUROLUB",
+  "FanFaro",
+  "Flex",
+  "Glasurit",
+  "Indasa",
+  "Lechler",
+  "Liqui Moly",
+  "MANN-FILTER",
+  "MANNOL",
+  "Mipa",
+  "Mirka",
+  "Novol",
+  "PPG",
+  "RM",
+  "Rupes",
+  "Sikkens",
+  "Sonax",
+  "Spies Hecker",
+  "Spray Max",
+  "Standox",
+  "TITAN",
+  "Troton",
+];
+
+export const KATALOG_DANKE =
+  "Danke! Wir prüfen deine Anfrage und schicken dir den Händlerkatalog per E-Mail bzw. WhatsApp.";
+
 /** Ab-Mengen auf den Nettolistenpreis. Palette ist keine Stückzahl. */
 export const STUFEN = {
   lack: [
@@ -360,6 +404,74 @@ export function anfragePruefen(roh) {
     fehler,
     wert: ust
       ? { firma, ansprechpartner, email, telefon, ust, branche, strasse, plz, ort, land: "DE" }
+      : null,
+  };
+}
+
+const KATALOG_UMFANG = ["komplett", "marken"];
+const KATALOG_KANAL = ["email", "whatsapp"];
+
+function markenAusListe(roh) {
+  if (!Array.isArray(roh)) return { ok: false, fehlt: true, marken: [] };
+  if (roh.length > HAENDLER_MARKEN.length) return { ok: false, fehlt: false, marken: [] };
+  const marken = [];
+  const gesehen = new Set();
+  for (const eintrag of roh) {
+    const name = HAENDLER_MARKEN.find((marke) => marke.toLowerCase() === text(eintrag).toLowerCase());
+    if (!name) return { ok: false, fehlt: false, marken: [] };
+    if (gesehen.has(name)) continue;
+    gesehen.add(name);
+    marken.push(name);
+  }
+  return { ok: true, fehlt: false, marken };
+}
+
+/** Händlerkatalog-Anfrage. USt-IdNr. ist optional. Preise werden nicht geprüft und nicht verschickt. */
+export function katalogAnfragePruefen(roh) {
+  const quelle = roh || {};
+  const fehler = [];
+  const firma = rein(quelle.firma, 120);
+  const ansprechpartner = rein(quelle.ansprechpartner, 120);
+  const email = rein(quelle.email, 190).toLowerCase();
+  const telefon = rein(quelle.telefon, 40);
+  const ustRoh = text(quelle.ust || quelle.ustId || quelle.ust_idnr);
+  const ust = ustRoh ? ustIdZerlegen(ustRoh) : null;
+  const umfang = KATALOG_UMFANG.includes(quelle.umfang) ? quelle.umfang : "";
+  const kanal = KATALOG_KANAL.includes(quelle.kanal) ? quelle.kanal : "";
+  const gewerbe = quelle.gewerbe === true || quelle.gewerbe === "ja";
+  const markenWahl = umfang === "marken" ? markenAusListe(quelle.marken) : { ok: true, marken: [] };
+
+  if (firma.length < 2) fehler.push("Bitte die Firma angeben.");
+  if (ansprechpartner.length < 2) fehler.push("Bitte den Ansprechpartner angeben.");
+  if (!EMAIL_OK.test(email)) fehler.push("Bitte eine gültige E-Mail angeben.");
+  const ziffern = (telefon.match(/\d/g) || []).length;
+  if (kanal === "whatsapp" && ziffern < 6) fehler.push("Für WhatsApp brauchen wir eine Telefonnummer.");
+  else if (telefon && ziffern < 6) fehler.push("Bitte eine Telefonnummer angeben.");
+  if (ustRoh && !ust) fehler.push("Die USt-IdNr. hat nicht das erwartete Format.");
+  if (!umfang) fehler.push("Bitte das Sortiment wählen.");
+  if (umfang === "marken" && (markenWahl.fehlt || markenWahl.marken.length < 1) && markenWahl.ok) {
+    fehler.push("Bitte mindestens eine Marke wählen.");
+  } else if (umfang === "marken" && !markenWahl.ok) {
+    fehler.push(markenWahl.fehlt ? "Bitte mindestens eine Marke wählen." : "Bitte nur Marken aus der Liste wählen.");
+  }
+  if (!kanal) fehler.push("Bitte E-Mail oder WhatsApp wählen.");
+  if (!gewerbe) fehler.push("Bitte bestätigen, dass du als Gewerbetreibender kaufst.");
+
+  const ok = fehler.length === 0;
+  return {
+    ok,
+    fehler,
+    wert: ok
+      ? {
+          firma,
+          ansprechpartner,
+          email,
+          telefon,
+          ust,
+          umfang,
+          marken: umfang === "marken" ? markenWahl.marken : [],
+          kanal,
+        }
       : null,
   };
 }

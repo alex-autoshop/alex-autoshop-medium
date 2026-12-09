@@ -10,6 +10,8 @@ export declare const ZAHLUNG_STAMM: string;
 export declare const STAFFEL_HINWEIS: string;
 export declare const PALETTE_HINWEIS: string;
 export declare const BRANCHEN: string[];
+export declare const HAENDLER_MARKEN: string[];
+export declare const KATALOG_DANKE: string;
 
 export interface Stufe {
   ab?: number;
@@ -86,6 +88,19 @@ export declare function euro(betrag: number): string;
 export declare function findeArtikel(produkte: unknown[], code: string): { product: { node: Record<string, unknown> }; variant: Record<string, unknown> | null } | null;
 export declare function ustIdZerlegen(roh: unknown): UstId | null;
 export declare function anfragePruefen(roh: Record<string, unknown> | null | undefined): { ok: boolean; fehler: string[]; wert: AnfrageWert | null };
+
+export interface KatalogAnfrageWert {
+  firma: string;
+  ansprechpartner: string;
+  email: string;
+  telefon: string;
+  ust: UstId | null;
+  umfang: "komplett" | "marken";
+  marken: string[];
+  kanal: "email" | "whatsapp";
+}
+
+export declare function katalogAnfragePruefen(roh: Record<string, unknown> | null | undefined): { ok: boolean; fehler: string[]; wert: KatalogAnfrageWert | null };
 export declare function dateiPruefen(datei: { name?: string; inhalt?: string; basis64?: string } | null | undefined): DateiErgebnis;
 export declare function plzDeutschland(wert: unknown): boolean;
 export declare function positionenPruefen(liste: unknown): { ok: boolean; grund?: string; positionen?: Array<{ variantId: string; menge: number; palette: boolean }> };

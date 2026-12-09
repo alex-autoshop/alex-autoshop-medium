@@ -6,12 +6,15 @@ import {
   BRANCHEN,
   GROSSKUNDEN_BESCHREIBUNG,
   GROSSKUNDEN_LEAD,
+  HAENDLER_MARKEN,
+  KATALOG_DANKE,
   NUR_GEWERBE,
   PALETTE_HINWEIS,
   STAFFEL_HINWEIS,
   ZAHLUNG_ERST,
   ZAHLUNG_STAMM,
   anfragePruefen,
+  katalogAnfragePruefen,
   dateiPruefen,
   einordnen,
   findeArtikel,
@@ -121,7 +124,7 @@ test("Interne Nummern und Bezugsquellen bleiben unsichtbar", () => {
 });
 
 test("Kundentexte bleiben sachlich", () => {
-  const texte = [GROSSKUNDEN_BESCHREIBUNG, NUR_GEWERBE, ZAHLUNG_ERST, ZAHLUNG_STAMM, STAFFEL_HINWEIS, PALETTE_HINWEIS].join("\n");
+  const texte = [GROSSKUNDEN_BESCHREIBUNG, NUR_GEWERBE, ZAHLUNG_ERST, ZAHLUNG_STAMM, STAFFEL_HINWEIS, PALETTE_HINWEIS, KATALOG_DANKE].join("\n");
   assert.equal(VERBOTEN.test(texte), false);
   assert.match(texte, /Gewerbetreibende/);
   assert.match(texte, /netto/);
@@ -141,10 +144,20 @@ test("Kundentexte bleiben sachlich", () => {
   assert.equal(seite.includes("Die Stufen stehen unten"), false);
   assert.match(formular, /Ich kaufe als Gewerbetreibender\./);
   assert.match(formular, /Preise netto, zuzüglich gesetzlicher MwSt\./);
+  const katalogForm = readFileSync(new URL("../src/components/HaendlerkatalogAnfrage.tsx", import.meta.url), "utf8");
+  assert.equal(katalogForm.includes("Verkauf nur an Gewerbetreibende"), false);
+  assert.match(katalogForm, /Händlerkatalog anfragen/);
+  assert.match(katalogForm, /Komplettes Sortiment/);
+  assert.match(katalogForm, /Nur bestimmte Marken/);
+  assert.match(katalogForm, /per E-Mail/);
+  assert.match(katalogForm, /per WhatsApp/);
+  assert.match(katalogForm, /KATALOG_DANKE/);
+  assert.match(seite, /HaendlerkatalogAnfrage/);
   for (const datei of [
     "../src/pages/Grosskunden.tsx",
     "../src/components/GrosskundenKatalog.tsx",
     "../src/components/GrosskundenFormular.tsx",
+    "../src/components/HaendlerkatalogAnfrage.tsx",
   ]) {
     const quell = readFileSync(new URL(datei, import.meta.url), "utf8")
       .split("\n")
@@ -152,6 +165,45 @@ test("Kundentexte bleiben sachlich", () => {
       .join("\n");
     assert.equal(VERBOTEN.test(quell), false, datei);
   }
+});
+
+test("Händlerkatalog-Anfrage prüft Sortiment, Kanal und optionale USt-IdNr.", () => {
+  const basis = {
+    firma: "Lack GmbH",
+    ansprechpartner: "Ada Lack",
+    email: "ada@lack.example",
+    telefon: "",
+    ust: "",
+    umfang: "komplett",
+    kanal: "email",
+    gewerbe: true,
+  };
+  assert.equal(katalogAnfragePruefen(basis).ok, true);
+  assert.equal(katalogAnfragePruefen(basis).wert.ust, null);
+  assert.deepEqual(katalogAnfragePruefen(basis).wert.marken, []);
+  assert.equal(katalogAnfragePruefen({ ...basis, ust: "DE123456789" }).wert.ust.anzeige, "DE123456789");
+  assert.equal(katalogAnfragePruefen({ ...basis, ust: "DE12" }).ok, false);
+  assert.equal(katalogAnfragePruefen({ ...basis, gewerbe: false }).ok, false);
+  assert.equal(katalogAnfragePruefen({ ...basis, kanal: "whatsapp" }).fehler[0], "Für WhatsApp brauchen wir eine Telefonnummer.");
+  assert.equal(katalogAnfragePruefen({ ...basis, kanal: "whatsapp", telefon: "0202 82690" }).ok, true);
+  assert.equal(katalogAnfragePruefen({ ...basis, telefon: "12" }).ok, false);
+  assert.equal(katalogAnfragePruefen({ ...basis, umfang: "marken", marken: [] }).fehler.includes("Bitte mindestens eine Marke wählen."), true);
+  assert.equal(katalogAnfragePruefen({ ...basis, umfang: "marken", marken: ["Mipa", "mipa"] }).wert.marken.length, 1);
+  assert.equal(katalogAnfragePruefen({ ...basis, umfang: "marken", marken: ["SATA"] }).ok, false);
+  assert.equal(katalogAnfragePruefen({ ...basis, umfang: "marken", marken: ["FRIZ"] }).ok, false);
+  assert.equal(katalogAnfragePruefen({ ...basis, umfang: "marken", marken: ["Glasurit", "Standox"] }).ok, true);
+  assert.equal(KATALOG_DANKE, "Danke! Wir prüfen deine Anfrage und schicken dir den Händlerkatalog per E-Mail bzw. WhatsApp.");
+  const sortiert = [...HAENDLER_MARKEN].sort((a, b) => a.localeCompare(b, "de"));
+  assert.deepEqual(HAENDLER_MARKEN, sortiert);
+  assert.equal(HAENDLER_MARKEN.includes("Mipa"), true);
+  assert.equal(HAENDLER_MARKEN.includes("Glasurit"), true);
+  assert.equal(HAENDLER_MARKEN.includes("Sonax"), true);
+  assert.equal(HAENDLER_MARKEN.includes("Beaven"), true);
+  for (const name of ["SATA", "FRIZ", "Master", "AVO", "NAPA", "DS Color", "Inter Cars", "Alex Autoshop"]) {
+    assert.equal(HAENDLER_MARKEN.includes(name), false, name);
+  }
+  assert.equal(VERBOTEN.test(HAENDLER_MARKEN.join("\n")), false);
+  assert.equal(VERBOTEN.test(KATALOG_DANKE), false);
 });
 
 test("Anfrage und Nachweis werden vor dem Versand geprüft", () => {

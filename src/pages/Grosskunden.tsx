@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { FileText, Package, Percent, Phone } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { GrosskundenFormular } from "@/components/GrosskundenFormular";
+import { HaendlerkatalogAnfrage } from "@/components/HaendlerkatalogAnfrage";
 import { useAuth } from "@/context/AuthContext";
 import { SHOP_INFO } from "@/data/shopInfo";
 import { supabase } from "@/lib/supabase";
@@ -54,9 +55,14 @@ export default function Grosskunden() {
       {loading ? (
         <div className="container py-20 text-center text-muted-foreground">Wird geladen …</div>
       ) : frei ? (
-        <Suspense fallback={<div className="container py-20 text-center text-muted-foreground">Katalog wird geladen …</div>}>
-          <Katalog vorschau={vorschau && !istB2B(user)} />
-        </Suspense>
+        <>
+          <Suspense fallback={<div className="container py-20 text-center text-muted-foreground">Katalog wird geladen …</div>}>
+            <Katalog vorschau={vorschau && !istB2B(user)} />
+          </Suspense>
+          <section className="container pb-16 max-w-3xl">
+            <HaendlerkatalogAnfrage vorbelegt={user?.email || ""} />
+          </section>
+        </>
       ) : (
         <Oeffentlich email={user?.email || ""} status={status} angemeldet={!!user} />
       )}
@@ -86,7 +92,7 @@ function Oeffentlich({ email, status, angemeldet }: { email: string; status: str
         })}
       </section>
 
-      <section className="container pb-16 max-w-3xl">
+      <section className="container pb-10 max-w-3xl">
         {status === "pending" ? (
           <div className="card-tilt hover:translate-y-0 p-6 sm:p-8">
             <h2 className="text-2xl mb-2">Anfrage wird geprüft</h2>
@@ -114,6 +120,10 @@ function Oeffentlich({ email, status, angemeldet }: { email: string; status: str
           {" · "}
           <a className="text-primary font-semibold" href={`mailto:${SHOP_INFO.email}`}>{SHOP_INFO.email}</a>
         </p>
+      </section>
+
+      <section className="container pb-16 max-w-3xl">
+        <HaendlerkatalogAnfrage vorbelegt={email} />
       </section>
     </>
   );

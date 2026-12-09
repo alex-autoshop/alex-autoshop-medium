@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import anfrage from "../api/_grosskunden-anfrage.js";
 import palette from "../api/_grosskunden-palette.js";
 import freigabe from "../api/_grosskunden-freigabe.js";
+import katalog from "../api/_grosskunden-katalog.js";
 import { readFileSync, readdirSync } from "node:fs";
 
 function res() {
@@ -231,6 +232,68 @@ test("Nur eine Edge-Funktion, damit das Funktionslimit hält", () => {
   const quelle = readFileSync(new URL("../api/grosskunden.js", import.meta.url), "utf8");
   assert.match(quelle, /runtime:\s*"edge"/);
   assert.equal(quelle.includes("runtime: \"nodejs\""), false);
+  assert.match(quelle, /katalog/);
+  const katalogQuelle = readFileSync(new URL("../api/_grosskunden-katalog.js", import.meta.url), "utf8");
+  assert.equal(/shopify|vies|einkaufspreis|attachment/i.test(katalogQuelle), false);
+});
+
+const katalogBody = {
+  firma: "Lack GmbH",
+  ansprechpartner: "Ada Lack",
+  email: "katalog@lack.example",
+  telefon: "0202 82690",
+  ust: "",
+  umfang: "marken",
+  marken: ["Mipa", "Glasurit"],
+  kanal: "whatsapp",
+  gewerbe: true,
+};
+
+test("Händlerkatalog lehnt fehlende Angaben ab, ohne Mail", async () => {
+  await mitFetch(() => { throw new Error("netz"); }, async (aufrufe) => {
+    const out = res();
+    await katalog(post({ ...katalogBody, kanal: "whatsapp", telefon: "" }), out);
+    assert.equal(out.statusCode, 400);
+    assert.match(out.json().error, /WhatsApp/);
+    assert.equal(aufrufe.length, 0);
+  });
+});
+
+test("Händlerkatalog schickt nur die Anfrage, keinen Katalog und keine Preise", async () => {
+  const env = process.env.RESEND_API_KEY;
+  process.env.RESEND_API_KEY = "re_test";
+  try {
+    await mitFetch(async (adresse, init) => {
+      if (adresse.includes("api.resend.com")) {
+        const body = JSON.parse(init.body);
+        assert.match(body.subject, /Händlerkatalog-Anfrage: Lack GmbH/);
+        assert.match(body.text, /Nur bestimmte Marken/);
+        assert.match(body.text, /Mipa, Glasurit/);
+        assert.match(body.text, /per WhatsApp/);
+        assert.match(body.text, /USt-IdNr\.: nicht angegeben/);
+        assert.match(body.text, /manuell/);
+        assert.equal(body.attachments, undefined);
+        assert.equal(/shopify|\bbeta\b|einkaufspreis|\d+[.,]\d{2}\s*€|€\s*\d/i.test(body.text), false);
+        assert.equal(body.to[0], "info@alex-autoshop.de");
+        assert.equal(body.reply_to, "katalog-mail@lack.example");
+        return { ok: true, status: 200, json: async () => ({ id: "mail" }) };
+      }
+      throw new Error(`unerwartet ${adresse}`);
+    }, async (aufrufe) => {
+      const out = res();
+      await katalog(post({ ...katalogBody, email: "katalog-mail@lack.example" }), out);
+      assert.equal(out.statusCode, 200, out.body);
+      assert.equal(out.json().ok, true);
+      assert.equal(aufrufe.length, 1);
+
+      const nochmal = res();
+      await katalog(post({ ...katalogBody, email: "katalog-mail@lack.example" }), nochmal);
+      assert.equal(nochmal.statusCode, 429);
+    });
+  } finally {
+    if (env === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = env;
+  }
 });
 
 test("Ohne Freigabe keine Palettenanfrage, Tag bleibt aus", async () => {

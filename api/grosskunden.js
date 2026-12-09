@@ -5,7 +5,7 @@
  * zu, und die sind schon belegt. Drei weitere Dateien würden die Vorschau
  * stoppen. Die eigentliche Arbeit liegt in den Dateien mit Unterstrich.
  *
- * POST { aktion: "anfrage" | "palette" | "freigabe", ... }
+ * POST { aktion: "anfrage" | "palette" | "freigabe" | "katalog", ... }
  */
 
 export const config = { runtime: "edge" };
@@ -13,8 +13,9 @@ export const config = { runtime: "edge" };
 import anfrage from "./_grosskunden-anfrage.js";
 import palette from "./_grosskunden-palette.js";
 import freigabe from "./_grosskunden-freigabe.js";
+import katalog from "./_grosskunden-katalog.js";
 
-const ZIELE = { anfrage, palette, freigabe };
+const ZIELE = { anfrage, palette, freigabe, katalog };
 
 function antwort(obj, status) {
   return new Response(JSON.stringify(obj), {
