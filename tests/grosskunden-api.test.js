@@ -105,6 +105,8 @@ test("Registrierung prüft VIES und schreibt nicht in den Shop", async () => {
         const body = JSON.parse(init.body);
         assert.match(body.subject, /Großkunden-Anfrage/);
         assert.equal(/shopify|\bAA-/i.test(body.text), false);
+        assert.equal(/Branche/i.test(body.text), false);
+        assert.match(body.text, /USt-IdNr\.: DE123456789/);
         assert.equal(body.attachments[0].filename, "Gewerbe.pdf");
         return { ok: true, status: 200, json: async () => ({ id: "mail" }) };
       }
@@ -119,6 +121,55 @@ test("Registrierung prüft VIES und schreibt nicht in den Shop", async () => {
   } finally {
     if (env === undefined) delete process.env.RESEND_API_KEY;
     else process.env.RESEND_API_KEY = env;
+  }
+});
+
+test("Leere USt-IdNr. speichert null, ohne VIES und ohne Branche", async () => {
+  const vorher = {
+    resend: process.env.RESEND_API_KEY,
+    svc: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  };
+  process.env.RESEND_API_KEY = "re_test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "svc_test";
+  try {
+    await mitFetch(async (adresse, init) => {
+      if (adresse.includes("/rest/v1/grosskunden_anfragen?") && (!init || init.method === undefined || init.method === "GET")) {
+        return { ok: true, status: 200, json: async () => [] };
+      }
+      if (adresse.includes("/storage/v1/object/gewerbenachweis/")) {
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      if (adresse.includes("/rest/v1/grosskunden_anfragen") && init?.method === "POST") {
+        const body = JSON.parse(init.body);
+        assert.equal(Object.hasOwn(body, "branche"), false);
+        assert.equal(body.ust_idnr, null);
+        assert.equal(body.ust_land, null);
+        assert.equal(body.vies_name, null);
+        assert.equal(body.firma, "Lack GmbH");
+        assert.equal(body.liefer_land, "DE");
+        return { ok: true, status: 201, json: async () => ({}) };
+      }
+      if (adresse.includes("api.resend.com")) {
+        const body = JSON.parse(init.body);
+        assert.equal(/Branche/i.test(body.text), false);
+        assert.match(body.text, /USt-IdNr\.: nicht angegeben/);
+        assert.equal(/VIES/.test(body.text), false);
+        return { ok: true, status: 200, json: async () => ({ id: "mail" }) };
+      }
+      if (adresse.includes("vies")) throw new Error("VIES trotz leerer USt-IdNr.");
+      throw new Error(`unerwartet ${adresse}`);
+    }, async () => {
+      const out = res();
+      await anfrage(post({ ...anfrageBody, email: "leer@lack.example", ust: "  ", branche: "Lackierer" }), out);
+      assert.equal(out.statusCode, 200, out.body);
+      assert.equal(out.json().ok, true);
+      assert.equal(out.json().gespeichert, true);
+    });
+  } finally {
+    if (vorher.resend === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = vorher.resend;
+    if (vorher.svc === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = vorher.svc;
   }
 });
 

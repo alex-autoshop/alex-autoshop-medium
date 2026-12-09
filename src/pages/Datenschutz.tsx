@@ -129,11 +129,11 @@ const Datenschutz = () => {
       <h2>12. Großkunden-Konto</h2>
       <p>
         Wer ein Großkunden-Konto beantragt, gibt Firma, Ansprechpartner, E-Mail, Telefon,
-        USt-IdNr., Branche, eine Lieferadresse in Deutschland und einen Gewerbenachweis an.
-        Die USt-IdNr. prüfen wir über den Mehrwertsteuer-Informationsaustausch der
-        Europäischen Kommission (VIES). Angaben und Nachweis nutzen wir, um zu prüfen, ob ein
-        Verkauf an den Gewerbebetrieb möglich ist (Art. 6 Abs. 1 lit. b DSGVO). Die Datei geht
-        nicht an andere Kunden.
+        eine Lieferadresse in Deutschland und einen Gewerbenachweis an. Die USt-IdNr. kann
+        freiwillig mit angegeben werden. Wenn sie angegeben ist, prüfen wir sie über den
+        Mehrwertsteuer-Informationsaustausch der Europäischen Kommission (VIES). Angaben und
+        Nachweis nutzen wir, um zu prüfen, ob ein Verkauf an den Gewerbebetrieb möglich ist
+        (Art. 6 Abs. 1 lit. b DSGVO). Die Datei geht nicht an andere Kunden.
       </p>
 
       <h2>13. Speicherdauer</h2>

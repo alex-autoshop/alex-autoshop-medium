@@ -28,8 +28,6 @@ export const STAFFEL_HINWEIS =
 export const PALETTE_HINWEIS =
   "Wir prüfen die Anfrage und schicken dir ein Angebot. Den Zahlungslink bekommst du von uns, nicht automatisch beim Absenden.";
 
-export const BRANCHEN = ["Lackierer", "Werkstatt", "Händler", "Sonstiges"];
-
 /** Ab-Mengen auf den Nettolistenpreis. Palette ist keine Stückzahl. */
 export const STUFEN = {
   lack: [
@@ -337,8 +335,8 @@ export function anfragePruefen(roh) {
   const ansprechpartner = rein(quelle.ansprechpartner, 120);
   const email = rein(quelle.email, 190).toLowerCase();
   const telefon = rein(quelle.telefon, 40);
-  const ust = ustIdZerlegen(quelle.ust || quelle.ustId || quelle.ust_idnr);
-  const branche = BRANCHEN.includes(quelle.branche) ? quelle.branche : "";
+  const ustRoh = text(quelle.ust || quelle.ustId || quelle.ust_idnr);
+  const ust = ustRoh ? ustIdZerlegen(ustRoh) : null;
   const strasse = rein(quelle.strasse, 160);
   const plz = rein(quelle.plz, 10);
   const ort = rein(quelle.ort, 80);
@@ -348,8 +346,7 @@ export function anfragePruefen(roh) {
   if (ansprechpartner.length < 2) fehler.push("Bitte den Ansprechpartner angeben.");
   if (!EMAIL_OK.test(email)) fehler.push("Bitte eine gültige E-Mail angeben.");
   if ((telefon.match(/\d/g) || []).length < 6) fehler.push("Bitte eine Telefonnummer angeben.");
-  if (!ust) fehler.push("Die USt-IdNr. hat nicht das erwartete Format.");
-  if (!branche) fehler.push("Bitte die Branche wählen.");
+  if (ustRoh && !ust) fehler.push("Die USt-IdNr. hat nicht das erwartete Format.");
   if (strasse.length < 3) fehler.push("Bitte die Lieferstraße angeben.");
   if (!/^\d{5}$/.test(plz)) fehler.push("Die Lieferung geht nur an eine deutsche Postleitzahl.");
   if (ort.length < 2) fehler.push("Bitte den Lieferort angeben.");
@@ -358,8 +355,8 @@ export function anfragePruefen(roh) {
   return {
     ok: fehler.length === 0,
     fehler,
-    wert: ust
-      ? { firma, ansprechpartner, email, telefon, ust, branche, strasse, plz, ort, land: "DE" }
+    wert: fehler.length === 0
+      ? { firma, ansprechpartner, email, telefon, ust, strasse, plz, ort, land: "DE" }
       : null,
   };
 }

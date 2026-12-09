@@ -124,8 +124,7 @@ export interface GrosskundenAnfrage {
   firma: string;
   ansprechpartner: string;
   telefon: string;
-  ust_idnr: string;
-  branche: string;
+  ust_idnr: string | null;
   liefer_plz: string;
   liefer_ort: string;
   created_at: string;
@@ -136,7 +135,7 @@ export async function getPendingGrosskunden(): Promise<GrosskundenAnfrage[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("grosskunden_anfragen")
-    .select("id,email,firma,ansprechpartner,telefon,ust_idnr,branche,liefer_plz,liefer_ort,created_at,status")
+    .select("id,email,firma,ansprechpartner,telefon,ust_idnr,liefer_plz,liefer_ort,created_at,status")
     .eq("status", "pending")
     .order("created_at", { ascending: false });
   if (error || !data) return [];

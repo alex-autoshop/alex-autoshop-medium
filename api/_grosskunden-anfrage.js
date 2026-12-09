@@ -103,9 +103,8 @@ async function mail(wert, datei, viesName, fetchImpl) {
     `Ansprechpartner: ${wert.ansprechpartner}`,
     `E-Mail: ${wert.email}`,
     `Telefon: ${wert.telefon}`,
-    `USt-IdNr.: ${wert.ust.anzeige}`,
-    viesName ? `VIES-Name: ${viesName}` : "VIES: gültig, ohne Namenszeile",
-    `Branche: ${wert.branche}`,
+    wert.ust ? `USt-IdNr.: ${wert.ust.anzeige}` : "USt-IdNr.: nicht angegeben",
+    ...(wert.ust ? [viesName ? `VIES-Name: ${viesName}` : "VIES: gültig, ohne Namenszeile"] : []),
     `Lieferadresse: ${wert.strasse}, ${wert.plz} ${wert.ort}, Deutschland`,
     "Freigabe setzt b2b. Das Kunden-Tag bleibt aus, solange der Schalter nicht an ist.",
   ].join("\n");
@@ -147,12 +146,16 @@ export default async function handler(req, res) {
     return send(res, 200, { ok: true, doppelt: true });
   }
 
-  const vies = await viesPruefen(wert.ust, { fetchImpl });
-  if (!vies.ok && vies.grund === "ungueltig") {
-    return send(res, 400, { error: "Die USt-IdNr. ist beim europäischen Prüfverfahren nicht als gültig gemeldet." });
-  }
-  if (!vies.ok) {
-    return send(res, 503, { error: "Die Prüfung der USt-IdNr. ist gerade nicht erreichbar. Bitte später noch einmal versuchen oder anrufen." });
+  let viesName = "";
+  if (wert.ust) {
+    const vies = await viesPruefen(wert.ust, { fetchImpl });
+    if (!vies.ok && vies.grund === "ungueltig") {
+      return send(res, 400, { error: "Die USt-IdNr. ist beim europäischen Prüfverfahren nicht als gültig gemeldet." });
+    }
+    if (!vies.ok) {
+      return send(res, 503, { error: "Die Prüfung der USt-IdNr. ist gerade nicht erreichbar. Bitte später noch einmal versuchen oder anrufen." });
+    }
+    viesName = vies.name || "";
   }
 
   let userId = null;
@@ -163,6 +166,9 @@ export default async function handler(req, res) {
   }
 
   const id = crypto.randomUUID();
+  // Produktion (20261209): ust_idnr und ust_land sind NOT NULL, branche ist
+  // NOT NULL mit Check. Null und das Weglassen von branche lehnt Postgres ab,
+  // bis supabase/migrations/20261210_grosskunden_ust_branche.sql gelaufen ist.
   const zeile = {
     id,
     user_id: userId,
@@ -170,10 +176,9 @@ export default async function handler(req, res) {
     firma: wert.firma,
     ansprechpartner: wert.ansprechpartner,
     telefon: wert.telefon,
-    ust_idnr: wert.ust.anzeige,
-    ust_land: wert.ust.land,
-    vies_name: vies.name || null,
-    branche: wert.branche,
+    ust_idnr: wert.ust ? wert.ust.anzeige : null,
+    ust_land: wert.ust ? wert.ust.land : null,
+    vies_name: wert.ust ? (viesName || null) : null,
     liefer_strasse: wert.strasse,
     liefer_plz: wert.plz,
     liefer_ort: wert.ort,
@@ -188,7 +193,7 @@ export default async function handler(req, res) {
   }
   let gesendet = false;
   try {
-    gesendet = await mail(wert, datei, vies.name, fetchImpl);
+    gesendet = await mail(wert, datei, viesName, fetchImpl);
   } catch {
     gesendet = false;
   }

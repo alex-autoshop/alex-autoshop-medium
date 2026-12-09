@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { anfragePruefen, BRANCHEN, dateiPruefen } from "../../shared/grosskunden.js";
+import { anfragePruefen, dateiPruefen } from "../../shared/grosskunden.js";
 
 function Feld({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -19,7 +19,6 @@ const LEER = {
   email: "",
   telefon: "",
   ust: "",
-  branche: "Lackierer",
   strasse: "",
   plz: "",
   ort: "",
@@ -96,7 +95,7 @@ export function GrosskundenFormular({ vorbelegt }: { vorbelegt?: string }) {
       <div id="anmelden" className="card-tilt hover:translate-y-0 p-6 sm:p-8">
         <h2 className="text-2xl mb-2">Anfrage ist da</h2>
         <p className="text-muted-foreground leading-relaxed">
-          Wir prüfen Gewerbenachweis und USt-IdNr. und melden uns. Nach der Freigabe
+          Wir prüfen den Gewerbenachweis und, falls angegeben, die USt-IdNr. und melden uns. Nach der Freigabe
           siehst du unter Großkunden die Nettopreise und Staffeln. Dafür einmal ab- und wieder anmelden.
         </p>
       </div>
@@ -121,13 +120,8 @@ export function GrosskundenFormular({ vorbelegt }: { vorbelegt?: string }) {
         <Feld label="Telefon">
           <input className="input-base" type="tel" required maxLength={40} value={werte.telefon} onChange={(e) => setz("telefon", e.target.value)} autoComplete="tel" />
         </Feld>
-        <Feld label="USt-IdNr.">
-          <input className="input-base" required maxLength={20} value={werte.ust} onChange={(e) => setz("ust", e.target.value)} placeholder="DE123456789" autoComplete="off" />
-        </Feld>
-        <Feld label="Branche">
-          <select className="input-base" value={werte.branche} onChange={(e) => setz("branche", e.target.value)}>
-            {BRANCHEN.map((branche) => <option key={branche} value={branche}>{branche}</option>)}
-          </select>
+        <Feld label="USt-IdNr. (optional)">
+          <input className="input-base" maxLength={20} value={werte.ust} onChange={(e) => setz("ust", e.target.value)} placeholder="DE123456789" autoComplete="off" />
         </Feld>
         <Feld label="Lieferstraße">
           <input className="input-base" required maxLength={160} value={werte.strasse} onChange={(e) => setz("strasse", e.target.value)} autoComplete="street-address" />
@@ -175,7 +169,7 @@ export function GrosskundenFormular({ vorbelegt }: { vorbelegt?: string }) {
       </button>
       <p className="flex items-start gap-2 text-xs text-muted-foreground mt-4 leading-relaxed">
         <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
-        Die USt-IdNr. wird serverseitig beim europäischen Prüfverfahren geprüft. Der Nachweis bleibt bei uns.
+        Wenn du eine USt-IdNr. angibst, prüfen wir sie serverseitig beim europäischen Prüfverfahren. Der Nachweis bleibt bei uns.
       </p>
     </form>
   );

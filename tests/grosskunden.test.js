@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   AUSSCHLUSS_HANDLES,
-  BRANCHEN,
   GROSSKUNDEN_BESCHREIBUNG,
   GROSSKUNDEN_LEAD,
   NUR_GEWERBE,
@@ -131,11 +130,15 @@ test("Kundentexte bleiben sachlich", () => {
   assert.match(GROSSKUNDEN_LEAD, /Verkauf nur an Gewerbetreibende/);
   const formular = readFileSync(new URL("../src/components/GrosskundenFormular.tsx", import.meta.url), "utf8");
   const seite = readFileSync(new URL("../src/pages/Grosskunden.tsx", import.meta.url), "utf8");
+  const inbox = readFileSync(new URL("../src/components/Inbox.tsx", import.meta.url), "utf8");
   assert.equal(formular.includes("Verkauf nur an Gewerbetreibende"), false);
   assert.equal(seite.includes("Verkauf nur an Gewerbetreibende"), false);
   assert.match(seite, /GROSSKUNDEN_LEAD/);
   assert.match(formular, /Ich kaufe als Gewerbetreibender\./);
   assert.match(formular, /Preise netto, zuzüglich gesetzlicher MwSt\./);
+  assert.match(formular, /USt-IdNr\. \(optional\)/);
+  assert.equal(/Branche|<select/.test(formular), false);
+  assert.equal(/branche/.test(inbox), false);
   for (const datei of [
     "../src/pages/Grosskunden.tsx",
     "../src/components/GrosskundenKatalog.tsx",
@@ -156,18 +159,28 @@ test("Anfrage und Nachweis werden vor dem Versand geprüft", () => {
     email: "ada@lack.example",
     telefon: "0202 82690",
     ust: "DE123456789",
-    branche: "Lackierer",
     strasse: "Handelstraße 1",
     plz: "42277",
     ort: "Wuppertal",
     gewerbe: true,
   };
-  assert.equal(anfragePruefen(basis).ok, true);
+  const gueltig = anfragePruefen(basis);
+  assert.equal(gueltig.ok, true);
+  assert.equal(gueltig.wert.ust.anzeige, "DE123456789");
+  assert.equal("branche" in gueltig.wert, false);
   assert.equal(anfragePruefen({ ...basis, plz: "1010" }).ok, false);
   assert.equal(anfragePruefen({ ...basis, ust: "DE123" }).ok, false);
-  assert.equal(anfragePruefen({ ...basis, branche: "Privat" }).ok, false);
-  assert.equal(BRANCHEN.includes("Händler"), true);
+  assert.match(anfragePruefen({ ...basis, ust: "DE123" }).fehler[0], /USt-IdNr/);
+  const ohneUst = anfragePruefen({ ...basis, ust: "" });
+  assert.equal(ohneUst.ok, true);
+  assert.equal(ohneUst.wert.ust, null);
+  assert.equal(anfragePruefen({ ...basis, ust: "   " }).ok, true);
+  const { ust: _weg, ...ohneFeld } = basis;
+  assert.equal(anfragePruefen(ohneFeld).ok, true);
+  assert.equal(anfragePruefen({ ...basis, branche: "Privat" }).ok, true);
+  assert.equal(anfragePruefen({ ...basis, branche: "Privat" }).wert.branche, undefined);
   assert.deepEqual(ustIdZerlegen("de 123456789"), { land: "DE", nummer: "123456789", anzeige: "DE123456789" });
+  assert.equal(ustIdZerlegen(""), null);
   const pdf = Buffer.from("%PDF-1.4\n").toString("base64");
   assert.equal(dateiPruefen({ name: "Gewerbe.pdf", inhalt: pdf }).ok, true);
   assert.equal(dateiPruefen({ name: "x.txt", inhalt: Buffer.from("hallo").toString("base64") }).grund, "typ");
@@ -240,4 +253,18 @@ test("Migration setzt b2b nur für Admins und bleibt im Repo", () => {
   assert.match(sql, /revoke all on function public\.approve_grosskunden_anfrage/);
   assert.match(sql, /gewerbenachweis/);
   assert.equal(/draftOrderCreate/.test(sql), false);
+  assert.match(sql, /ust_idnr text not null/);
+  assert.match(sql, /ust_land text not null/);
+  assert.match(sql, /branche text not null check \(branche in \('Lackierer', 'Werkstatt', 'Händler', 'Sonstiges'\)\)/);
+});
+
+test("Neue Migration lockert nur USt und Branche und wird nicht angewendet", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261210_grosskunden_ust_branche.sql", import.meta.url), "utf8");
+  assert.match(sql, /NICHT ausführen/);
+  assert.match(sql, /alter column ust_idnr drop not null/i);
+  assert.match(sql, /alter column ust_land drop not null/i);
+  assert.match(sql, /alter column branche drop not null/i);
+  assert.match(sql, /drop constraint if exists grosskunden_anfragen_branche_check/);
+  assert.equal(/create table/i.test(sql), false);
+  assert.equal(/drop column/i.test(sql), false);
 });
