@@ -173,7 +173,11 @@ export function suchText(wert) {
   return String(wert || "").trim().replace(/["\\*]/g, "").slice(0, 80);
 }
 
-/** Storefront-Suche. `tag` zusätzlich für die Markenseite. */
+/**
+ * Storefront-Suche. `tag` zusätzlich für die Markenseite.
+ * Das Muster gilt für den ganzen Text: „679“ trifft „HS679“ hier nicht.
+ * Die Shop-Suche filtert deshalb lokal (shared/shop-suche.js).
+ */
 export function suchFilter(text, bereich) {
   if (!text) return null;
   if (bereich === "tag") return `title:*${text}* OR tag:*${text}*`;

@@ -26,6 +26,7 @@ import { legacyCategoryRedirect } from "@/lib/categories";
 import { kategorieDokument } from "../../shared/seo-katalog.js";
 import { nachArtMischen } from "../../shared/marken-vergleich.js";
 import { sucheAusgefuehrt } from "@/lib/besuch";
+import { ordneTreffer } from "../../shared/shop-suche.js";
 
 function Chips({ items, activeHandle }: { items: SubCategory[]; activeHandle?: string }) {
   const seite = activeHandle ? kategoriePfad(activeHandle) : "";
@@ -53,15 +54,6 @@ function Chips({ items, activeHandle }: { items: SubCategory[]; activeHandle?: s
       })}
     </div>
   );
-}
-
-function passtZurSuche(p: ShopifyProduct, suche: string) {
-  const worte = suche.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!worte.length) return true;
-  const n = p.node;
-  const skus = (n.variants?.edges ?? []).map((e) => e.node.sku || "");
-  const text = [n.title, n.vendor, n.productType, ...skus].join("\n").toLowerCase();
-  return worte.every((wort) => text.includes(wort));
 }
 
 function Hinweis({ titel, text }: { titel: string; text: React.ReactNode }) {
@@ -100,7 +92,7 @@ export default function Kategorie() {
     [params]
   );
   const suchtreffer = useMemo(
-    () => products.filter((p) => passtZurSuche(p, suche)),
+    () => ordneTreffer(products, suche),
     [products, suche],
   );
   const marken = useMemo(() => markenZaehlen(suchtreffer), [suchtreffer]);
@@ -280,6 +272,14 @@ export default function Kategorie() {
         kategorieZu={kategoriePfad}
         marken={marken}
         markenWerte={gewaehlteMarken}
+        onAbsenden={() => {
+          const next = new URLSearchParams(params);
+          const wert = suche.trim();
+          if (wert) next.set("q", wert);
+          else next.delete("q");
+          schreibeParams(next);
+          zumProduktanfang(document.getElementById(PRODUKTLISTE_ID));
+        }}
         onMarke={(name) => {
           const next = markeUmschalten(markenRef.current, name);
           markenRef.current = next;
