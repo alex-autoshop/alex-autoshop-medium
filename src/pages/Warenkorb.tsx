@@ -8,16 +8,18 @@ import { formatPrice } from "@/lib/shopify";
 import { bildAdresse } from "../../shared/katalog-regeln.js";
 import { mitgliedZeile } from "../../shared/produktabo.js";
 import { PRODUCT_IMAGES } from "@/lib/productImages";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 /** Dieselbe Abo-Kasse wie im seitlichen Warenkorb, auf der ganzen Seite. */
 export default function Warenkorb() {
   const items = useCartStore((s) => s.items);
   const openCart = useCartStore((s) => s.openCart);
   const liste = useAboListe();
+  const aboSichtbar = useAboSichtbar();
   const [params] = useSearchParams();
   useEffect(() => {
-    if (params.get("status") === "success") aboAktivMerken();
-  }, [params]);
+    if (aboSichtbar && params.get("status") === "success") aboAktivMerken();
+  }, [params, aboSichtbar]);
   useEffect(() => { useCartStore.getState().preiseAuffrischen(); }, []);
   const [wahl, setWahl] = useState<Record<string, number>>({});
   const ersparnis = Math.round(items.reduce((summe, item) => {
@@ -28,7 +30,7 @@ export default function Warenkorb() {
 
   return (
     <div className="container py-8 sm:py-12 max-w-3xl">
-      <Seo title="Warenkorb" description="Warenkorb und Produkt-Abo bei Alex Autoshop." noindex />
+      <Seo title="Warenkorb" description="Warenkorb bei Alex Autoshop." noindex />
       <h1 className="text-3xl sm:text-4xl mb-6">Warenkorb</h1>
       {items.length === 0 ? (
         <p className="text-muted-foreground mb-6">
@@ -60,7 +62,7 @@ export default function Warenkorb() {
                     ) : null}
                   </div>
                 </div>
-                <WarenkorbAboZeile
+                {aboSichtbar && <WarenkorbAboZeile
                   produkt={{
                     id: node.id,
                     handle: node.handle,
@@ -73,13 +75,13 @@ export default function Warenkorb() {
                   stufe={stufe}
                   drin={drin}
                   onStufe={(rabatt) => setWahl((alt) => ({ ...alt, [node.id]: rabatt }))}
-                />
+                />}
               </li>
             );
           })}
         </ul>
       )}
-      <AboKasse ersparnis={ersparnis} />
+      {aboSichtbar && <AboKasse ersparnis={ersparnis} />}
       <button type="button" onClick={openCart} className="btn-outline w-full mt-4 text-sm">
         Zur Kasse im Warenkorb
       </button>

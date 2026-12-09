@@ -10,11 +10,13 @@
 import { useState } from "react";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { anfrageGesendet } from "@/lib/besuch";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 type Typ = "widerruf" | "kuendigung";
 
 export function VertragsErklaerung({ typ }: { typ: Typ }) {
   const w = typ === "widerruf";
+  const aboSichtbar = useAboSichtbar();
   const [schritt, setSchritt] = useState<"form" | "pruefen" | "fertig">("form");
   const [d, setD] = useState({ name: "", email: "", anschrift: "", vertrag: "", datum: "", grund: "ordentlich", zeitpunkt: "", hinweis: "" });
   const [laeuft, setLaeuft] = useState(false);
@@ -59,7 +61,7 @@ export function VertragsErklaerung({ typ }: { typ: Typ }) {
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="text-sm space-y-1"><span>Name *</span><input className={input} value={d.name} onChange={feld("name")} autoComplete="name" /></label>
             <label className="text-sm space-y-1"><span>E-Mail für die Bestätigung *</span><input className={input} type="email" value={d.email} onChange={feld("email")} autoComplete="email" /></label>
-            <label className="text-sm space-y-1 sm:col-span-2"><span>{w ? "Bestellnummer oder Artikel *" : "Welcher Vertrag? (z. B. Mitgliedschaft, Produkt-Abo, Kundennummer) *"}</span><input className={input} value={d.vertrag} onChange={feld("vertrag")} /></label>
+            <label className="text-sm space-y-1 sm:col-span-2"><span>{w ? "Bestellnummer oder Artikel *" : aboSichtbar ? "Welcher Vertrag? (z. B. Mitgliedschaft, Lackierfarben-Abo, Werkstatt-Abo, Kundennummer) *" : "Welcher Vertrag? (z. B. Mitgliedschaft, Kundennummer) *"}</span><input className={input} value={d.vertrag} onChange={feld("vertrag")} /></label>
             {w && <label className="text-sm space-y-1"><span>Bestellt am / erhalten am</span><input className={input} value={d.datum} onChange={feld("datum")} /></label>}
             <label className="text-sm space-y-1"><span>Anschrift</span><input className={input} value={d.anschrift} onChange={feld("anschrift")} autoComplete="street-address" /></label>
             {!w && (

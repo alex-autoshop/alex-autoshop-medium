@@ -63,7 +63,7 @@ function systemKlasse(wert: string): "1k" | "2k" | "" {
 }
 
 export function WunschfarbenLeiste({
-  rabatt, onHinzufuegen, oeffnen = 0, start = "",
+  rabatt, onHinzufuegen, oeffnen = 0, start = "", immerOffen = false,
 }: {
   rabatt: number;
   onHinzufuegen: (e: MengenEintrag) => void;
@@ -71,8 +71,10 @@ export function WunschfarbenLeiste({
   oeffnen?: number;
   /** Produktart, die dabei aktiv sein soll: farbe, spray, stift oder pinsel. */
   start?: string;
+  /** Lackierfarben-Abo: Inhalt sofort sichtbar, ohne Aufklappen. */
+  immerOffen?: boolean;
 }) {
-  const [offen, setOffen] = useState(false);
+  const [offen, setOffen] = useState(immerOffen);
   const [aktiv, setAktiv] = useState<string>(MISCH_PRODUKTE[0].id);
   const [produkte, setProdukte] = useState<Record<string, Produkt | null>>({});
   const [laedt, setLaedt] = useState(true);
@@ -230,32 +232,46 @@ export function WunschfarbenLeiste({
     });
   }
 
+  const kopf = (
+    <>
+      <span className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
+        <Palette className="w-5 h-5 text-primary" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display font-bold text-base leading-snug">
+          {immerOffen ? "Lackierfarben-Abo" : "Für Lackierer: Farbe nach Monatsbedarf"}
+        </span>
+        <span className={cn("block text-sm text-muted-foreground mt-0.5", !immerOffen && "truncate")}>
+          Sag, wie viel du im Monat brauchst — wir rechnen die günstigsten Gebinde.
+        </span>
+      </span>
+    </>
+  );
+
   return (
     <div className="lack-rahmen rounded-2xl shadow-card overflow-hidden">
-      <button
-        id="farbe-nach-monatsbedarf-kopf"
-        type="button"
-        className="w-full flex items-center gap-3 p-4 text-left cursor-pointer"
-        aria-expanded={offen}
-        aria-controls="farbe-nach-monatsbedarf"
-        onClick={() => setOffen((v) => !v)}
-      >
-        <span className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center shrink-0">
-          <Palette className="w-5 h-5 text-primary" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display font-bold text-base leading-snug">Für Lackierer: Farbe nach Monatsbedarf</span>
-          <span className="block text-sm text-muted-foreground mt-0.5 truncate">
-            Sag, wie viel du im Monat brauchst — wir rechnen die günstigsten Gebinde.
+      {immerOffen ? (
+        <div id="farbe-nach-monatsbedarf-kopf" className="flex items-center gap-3 p-4 text-left">
+          {kopf}
+        </div>
+      ) : (
+        <button
+          id="farbe-nach-monatsbedarf-kopf"
+          type="button"
+          className="w-full flex items-center gap-3 p-4 text-left cursor-pointer"
+          aria-expanded={offen}
+          aria-controls="farbe-nach-monatsbedarf"
+          onClick={() => setOffen((v) => !v)}
+        >
+          {kopf}
+          <span className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+            {offen ? "Zuklappen" : "Aufklappen"}
+            <ChevronDown className={cn("w-4 h-4 transition-transform", offen && "rotate-180")} aria-hidden="true" />
           </span>
-        </span>
-        <span className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-          {offen ? "Zuklappen" : "Aufklappen"}
-          <ChevronDown className={cn("w-4 h-4 transition-transform", offen && "rotate-180")} aria-hidden="true" />
-        </span>
-      </button>
+        </button>
+      )}
 
-      <div id="farbe-nach-monatsbedarf" hidden={!offen} className="px-4 pb-5">
+      <div id="farbe-nach-monatsbedarf" hidden={!immerOffen && !offen} className="px-4 pb-5">
       {sichtbar.length > 0 && (
         <div
           className={cn("grid gap-2 mb-5", sichtbar.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}
@@ -361,7 +377,7 @@ export function WunschfarbenLeiste({
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1.5">Nur dieser Lack. Jedes andere Produkt in der Liste hat seine eigene Stufe. Der Beitrag unten hängt an der Ersparnis dieser Menge.</p>
+            <p className="text-[11px] text-muted-foreground mt-1.5">Die Stufe gilt für diesen Lack. Der Beitrag hängt an der Ersparnis dieser Menge.</p>
           </div>
 
           {/* ── Monatsbedarf ─────────────────────────────────────────── */}
@@ -450,7 +466,7 @@ export function WunschfarbenLeiste({
 
           <button type="button" onClick={insAbo} disabled={!rechnung}
             className={cn("btn-primary cursor-pointer w-full mt-4", !rechnung && "opacity-50 cursor-not-allowed")}>
-            <Plus className="w-5 h-5" /> In mein Abo
+            <Plus className="w-5 h-5" /> Ins Lackierfarben-Abo
           </button>
 
           <p className="text-xs text-muted-foreground mt-3 leading-relaxed">

@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 const MAX_RABATT = Math.max(...ABO_RABATTE);
 const prozent = (n: number) => `${n}\u00a0%`;
-const HINWEIS = `Ins Produkt-Abo legen – bis zu ${prozent(MAX_RABATT)} Rabatt bei jeder Bestellung`;
+const HINWEIS = `Ins Werkstatt-Abo legen – bis zu ${prozent(MAX_RABATT)} Rabatt bei jeder Bestellung`;
 
 let hinweisVergeben = false;
 let hinweisGesperrt = false;
@@ -123,7 +123,7 @@ export function AboKnopf({ produkt, className, kurz = false }: {
         type="button"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); klick(); }}
-        aria-label={drin ? "Im Abo" : "Zum Produkt-Abo hinzufügen"}
+        aria-label={drin ? "Im Werkstatt-Abo" : "Zum Werkstatt-Abo hinzufügen"}
         aria-describedby={hinweis ? hinweisId : undefined}
         aria-pressed={drin}
         className={cn(
@@ -137,7 +137,7 @@ export function AboKnopf({ produkt, className, kurz = false }: {
         {gerade || drin
           ? <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
           : <BadgePercent className="w-4 h-4 shrink-0" aria-hidden="true" />}
-        <span className="truncate">{drin || gerade ? "Im Abo" : kurz ? "+ Abo" : "Zum Abo hinzufügen"}</span>
+        <span className="truncate">{drin || gerade ? "Im Abo" : kurz ? "+ Abo" : "Zum Werkstatt-Abo"}</span>
       </button>
 
       {hinweis && createPortal(
@@ -149,7 +149,7 @@ export function AboKnopf({ produkt, className, kurz = false }: {
           className="fixed z-50 rounded-2xl bg-night text-[#EDE9E3] border border-gold-bright/40 shadow-card p-3 text-sm leading-snug"
         >
           <p>{HINWEIS}</p>
-          <Link to="/mitgliedschaft" className="mt-2 inline-block font-semibold text-gold-bright underline underline-offset-2">
+          <Link to="/mitgliedschaft/werkstatt-abo" className="mt-2 inline-block font-semibold text-gold-bright underline underline-offset-2">
             So funktioniert die Mitgliedschaft
           </Link>
         </div>,

@@ -95,7 +95,7 @@ export function WarenkorbAboZeile({
           drin ? "text-primary" : "text-muted-foreground"
         )}
       >
-        {drin ? <span className="inline-flex items-center gap-0.5"><Check className="w-3 h-3" aria-hidden="true" /> Im Abo</span> : "Ins Abo"}
+        {drin ? <span className="inline-flex items-center gap-0.5"><Check className="w-3 h-3" aria-hidden="true" /> Im Abo</span> : "Ins Werkstatt-Abo"}
       </button>
     </div>
   );
@@ -133,7 +133,7 @@ export function AboKasse({ ersparnis }: { ersparnis: number }) {
   return (
     <div className="py-3">
       <p className="text-sm font-semibold leading-snug">
-        Abo: {titel} · {euro(gesamt.beitrag)}/Monat · spart {euro(ersparnis)}
+        Werkstatt-Abo: {titel} · {euro(gesamt.beitrag)}/Monat · spart {euro(ersparnis)}
       </p>
       <details className="text-[11px] text-muted-foreground mt-1">
         <summary className="cursor-pointer">Details</summary>

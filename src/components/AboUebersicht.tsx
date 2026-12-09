@@ -322,7 +322,7 @@ export function AboUebersicht() {
             <div className="px-4 pt-2">
               <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-primary/40 lg:hidden" aria-hidden="true" />
               <div className="flex items-center justify-between gap-3 pb-2">
-                <h2 id={titelId} className="font-display text-xl">Dein Abo</h2>
+                <h2 id={titelId} className="font-display text-xl">Werkstatt-Abo</h2>
                 <button
                   type="button"
                   onClick={() => setOffen(false)}
@@ -416,11 +416,11 @@ export function AboUebersicht() {
                 {euro(beitrag)} <span className="text-base font-normal text-neutral-600">/ Monat</span>
               </p>
               <Link
-                to="/mitgliedschaft"
+                to="/mitgliedschaft/werkstatt-abo"
                 className="btn-outline mt-3 w-full text-sm"
                 onClick={(e) => e.stopPropagation()}
               >
-                Zur Mitgliedschaft
+                Zum Werkstatt-Abo
               </Link>
             </div>
           </div>

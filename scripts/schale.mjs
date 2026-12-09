@@ -4,7 +4,6 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { PRODUKT_ABO_PREISE } from "../shared/produktabo.js";
 import { htmlText, jsonFuerScript } from "../shared/katalog-regeln.js";
 import { startseitenLd } from "../shared/seo-katalog.js";
 import {
@@ -21,8 +20,6 @@ import { WHATSAPP_ANZEIGE, whatsappChatUrl } from "../shared/whatsapp-anfrage.js
 import { einbetten } from "./einbetten.mjs";
 
 const dist = "dist";
-const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(PRODUKT_ABO_PREISE[15]);
-
 let html = readFileSync(join(dist, "index.html"), "utf8");
 
 const assets = readdirSync(join(dist, "assets"));
@@ -82,10 +79,10 @@ const routen = [
   {
     pfad: "mitgliedschaft/index.html",
     klasse: " aa-mitte",
-    hero: `<p class="aa-kicker">Brandneu · Mitgliedschaft</p><h1>Dein Rabatt. <span class="aa-gold">Auf genau das, was du brauchst.</span></h1><p class="aa-lead">Du wählst für jedes Produkt selbst, wie viel Rabatt du willst. Ab ${euro} pro Produkt im Monat, bis zu 40 % auf genau diese Produkte. Plus kostenloser Versand im Shop.</p>`,
+    hero: `<p class="aa-kicker">Mitgliedschaft</p><h1>Mitglied werden. <span class="aa-gold">Rabatt im Shop.</span></h1><p class="aa-lead">Rabatt auf Lack und Werkstattbedarf, kostenloser Versand für Mitglieder. Deutschlandweit, für Werkstatt und privat.</p>`,
     kopf: {
-      title: "Mitgliedschaft – bis 40% Rabatt, deutschlandweit | Alex Autoshop Wuppertal",
-      description: "Mitgliedschaft im Shop: Rabatt auf Lack und Werkstattbedarf, kostenloser Versand für Mitglieder. Monatlich kündbar.",
+      title: "Mitgliedschaft – Rabatt im Shop, deutschlandweit | Alex Autoshop Wuppertal",
+      description: "Mitgliedschaft im Shop: Rabatt auf Lack und Werkstattbedarf, kostenloser Versand für Mitglieder.",
       canonical: "https://www.alex-autoshop.de/mitgliedschaft",
     },
   },

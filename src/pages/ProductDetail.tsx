@@ -21,6 +21,7 @@ import { Grundpreis } from "@/components/Grundpreis";
 import { GpsrHinweis } from "@/components/GpsrHinweis";
 import { gpsrLesen } from "../../shared/gpsr.js";
 import { AboKnopf } from "@/components/AboKnopf";
+import { useAboSichtbar } from "@/lib/aboSichtbar";
 import { BaldVerfuegbar, GefahrstoffBlock, GefahrstoffKompakt } from "@/components/GefahrstoffHinweis";
 import { TechnischeDokumentation } from "@/components/TechnischeDokumentation";
 import { gefahrstoffVonKnoten, kaufGesperrt } from "../../shared/gefahrstoff.js";
@@ -98,6 +99,7 @@ function Mitgliederpreise({ betrag, waehrung }: { betrag: number; waehrung?: str
 type ProductNode = ShopifyProduct["node"] & { vendor?: string };
 
 export default function ProductDetail() {
+  const aboSichtbar = useAboSichtbar();
   const { handle = "" } = useParams();
   const key = `produkt:${handle}`;
   const start = leseEinbettung((m) => m.schluessel === key);
@@ -263,7 +265,7 @@ export default function ProductDetail() {
           {CONFIGURATOR_HANDLES.has(handle ?? "") ? (
             <>
               <PaintConfigurator product={product} />
-              <AboKnopf
+              {aboSichtbar && <AboKnopf
                 className="mt-3"
                 produkt={{
                   id: product.id,
@@ -273,7 +275,7 @@ export default function ProductDetail() {
                   waehrung: price?.currencyCode ?? "EUR",
                   bild: img || undefined,
                 }}
-              />
+              />}
               {istStandardvariante(product) && (
                 <Mitgliederpreise betrag={priceNum} waehrung={price?.currencyCode} />
               )}
@@ -338,7 +340,7 @@ export default function ProductDetail() {
               {selectedVariant?.availableForSale ? "In den Warenkorb" : "Nicht verfügbar"}
             </button>
           </div>}
-          {!gesperrt && <AboKnopf
+          {aboSichtbar && !gesperrt && <AboKnopf
             className="mt-3"
             produkt={{
               id: product.id,
