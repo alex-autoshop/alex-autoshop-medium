@@ -11,39 +11,19 @@ import {
   GROSSKUNDEN_H1,
   GROSSKUNDEN_LEAD,
   GROSSKUNDEN_TITEL,
-  STAFFEL_HINWEIS,
   ZAHLUNG_ERST,
   ZAHLUNG_STAMM,
   istB2B,
-  staffelZeilen,
 } from "../../shared/grosskunden.js";
 
 const Katalog = lazy(() => import("@/components/GrosskundenKatalog"));
 
 const ANGEBOT = [
-  { icon: Percent, titel: "Staffelpreise", text: "Ab Menge sinkt der Nettopreis. Die Stufen stehen unten." },
+  { icon: Percent, titel: "Staffelpreise", text: "Ab Menge sinkt der Nettopreis." },
   { icon: Package, titel: "Palettenkauf", text: "Verbrauchsmaterial und Pflege: 20 % auf die Palette." },
   { icon: FileText, titel: "Rechnung für Stammkunden", text: `${ZAHLUNG_ERST} ${ZAHLUNG_STAMM}` },
   { icon: Phone, titel: "Persönlicher Ansprechpartner", text: `Du erreichst uns unter ${SHOP_INFO.phone}.` },
 ];
-
-function StaffelBlock({ titel, profil, zusatz }: { titel: string; profil: string; zusatz?: string }) {
-  const zeilen = staffelZeilen(profil);
-  return (
-    <div className="rounded-2xl border border-border bg-card p-5">
-      <h3 className="text-lg mb-2">{titel}</h3>
-      {zusatz && <p className="text-sm text-muted-foreground mb-3">{zusatz}</p>}
-      <ul className="text-sm space-y-1">
-        {zeilen.map((zeile) => (
-          <li key={zeile.label} className="flex justify-between gap-4">
-            <span>{zeile.label}</span>
-            <span className="font-semibold tabular-nums">{zeile.prozent} %</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 export default function Grosskunden() {
   const { user, loading } = useAuth();
@@ -104,32 +84,6 @@ function Oeffentlich({ email, status, angemeldet }: { email: string; status: str
           </div>
           );
         })}
-      </section>
-
-      <section className="container pb-12">
-        <h2 className="text-2xl mb-2">Staffeln auf den Nettopreis</h2>
-        <p className="text-sm text-muted-foreground mb-5 max-w-3xl leading-relaxed">{STAFFEL_HINWEIS}</p>
-        <div className="grid lg:grid-cols-3 gap-4">
-          <StaffelBlock
-            titel="Lack"
-            profil="lack"
-            zusatz="Härter, Klarlack, Füller, Verdünnung und Additive."
-          />
-          <StaffelBlock
-            titel="Verbrauchsmaterial und Pflege"
-            profil="verbrauch"
-            zusatz="Schleifmittel, Abdeckmaterial, Spachtel, Mikrofaser, Kleben, Dichten, Reiniger und Pflege."
-          />
-          <StaffelBlock
-            titel="Öle"
-            profil="oel"
-            zusatz="Höchstens 5 %. Öle sind im ersten Katalog noch nicht enthalten."
-          />
-        </div>
-        <p className="text-sm text-muted-foreground mt-4 max-w-3xl leading-relaxed">
-          Keine Staffel gibt es für Maschinen und Werkzeug, Wunschfarben und Mischfarben, Abo-Sets, Batterien und die Teilebörse.
-          Einzelne Artikel können nach einer Margenprüfung aus dem Katalog genommen werden.
-        </p>
       </section>
 
       <section className="container pb-16 max-w-3xl">
