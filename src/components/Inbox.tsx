@@ -98,7 +98,7 @@ export function Inbox() {
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm">{anfrage.firma} — {anfrage.email}</p>
                   <p className="text-xs text-muted-foreground">
-                    {anfrage.branche} · {anfrage.ansprechpartner} · {anfrage.ust_idnr} · {anfrage.liefer_plz} {anfrage.liefer_ort}
+                    {[anfrage.ansprechpartner, anfrage.ust_idnr || "ohne USt-IdNr.", `${anfrage.liefer_plz} ${anfrage.liefer_ort}`].join(" · ")}
                   </p>
                 </div>
                 <button type="button" onClick={() => grosskundenAblehnen(anfrage)} className="btn-outline text-sm px-3 min-h-[40px]">

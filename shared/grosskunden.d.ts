@@ -9,7 +9,6 @@ export declare const ZAHLUNG_ERST: string;
 export declare const ZAHLUNG_STAMM: string;
 export declare const STAFFEL_HINWEIS: string;
 export declare const PALETTE_HINWEIS: string;
-export declare const BRANCHEN: string[];
 
 export interface Stufe {
   ab?: number;
@@ -55,8 +54,7 @@ export interface AnfrageWert {
   ansprechpartner: string;
   email: string;
   telefon: string;
-  ust: UstId;
-  branche: string;
+  ust: UstId | null;
   strasse: string;
   plz: string;
   ort: string;
