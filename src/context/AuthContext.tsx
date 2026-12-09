@@ -40,6 +40,8 @@ export interface CompanyProfile {
   account_holder?: string;     // Kontoinhaber
   sepa_mandate_accepted?: boolean; // SEPA-Mandat erteilt
   delivery_plz?: string;       // PLZ für Lieferung auf Rechnung (nur 42xxx = Wuppertal)
+  // Großkunden-Freigabe, nur vom Server in app_metadata gesetzt.
+  b2b?: boolean;
 }
 
 interface AuthState {
@@ -93,6 +95,7 @@ function readProfile(user: User | null): CompanyProfile {
     account_holder: m.account_holder,
     sepa_mandate_accepted: m.sepa_mandate_accepted ?? false,
     delivery_plz: m.delivery_plz,
+    b2b: a.b2b === true,
   };
 }
 

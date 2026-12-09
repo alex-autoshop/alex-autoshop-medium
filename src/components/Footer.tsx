@@ -21,6 +21,7 @@ const SERVICE = [
   { label: "Teilebörse", to: "/teileboerse" },
   { label: "Materialplaner", to: "/dashboard" },
   { label: "Mitgliedschaften", to: "/mitgliedschaft" },
+  { label: "Großkunden", to: "/grosskunden" },
   { label: "Über uns", to: "/laden" },
 ];
 

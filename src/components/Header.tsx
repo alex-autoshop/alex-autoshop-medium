@@ -27,6 +27,7 @@ const NAV: NavPunkt[] = [
   { to: "/teile-agent", label: "Teile-Agent" },
   { to: "/teileboerse", label: "Teilebörse" },
   { to: "/mitgliedschaft", label: "Mitgliedschaft" },
+  { to: "/grosskunden", label: "Großkunden" },
   { to: "/laden", label: "Laden & Kontakt" },
 ];
 

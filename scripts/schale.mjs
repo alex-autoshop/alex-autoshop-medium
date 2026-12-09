@@ -7,6 +7,12 @@ import { dirname, join, relative } from "node:path";
 import { htmlText, jsonFuerScript } from "../shared/katalog-regeln.js";
 import { startseitenLd } from "../shared/seo-katalog.js";
 import {
+  GROSSKUNDEN_BESCHREIBUNG,
+  GROSSKUNDEN_H1,
+  GROSSKUNDEN_LEAD,
+  GROSSKUNDEN_TITEL,
+} from "../shared/grosskunden.js";
+import {
   TEILE_AGENT_BESCHREIBUNG,
   TEILE_AGENT_CLAIMS,
   TEILE_AGENT_FAQ_LD,
@@ -77,6 +83,16 @@ const teileAgentRoute = {
 
 const routen = [
   {
+    pfad: "grosskunden/index.html",
+    klasse: " aa-mitte",
+    hero: `<p class="aa-kicker">Für Gewerbe</p><h1>${htmlText(GROSSKUNDEN_H1)}</h1><p class="aa-lead">${htmlText(GROSSKUNDEN_LEAD)}</p><div class="aa-actions"><a class="aa-goldbtn" href="/grosskunden#anmelden">Konto beantragen</a></div>`,
+    kopf: {
+      title: GROSSKUNDEN_TITEL,
+      description: GROSSKUNDEN_BESCHREIBUNG,
+      canonical: "https://www.alex-autoshop.de/grosskunden",
+    },
+  },
+  {
     pfad: "mitgliedschaft/index.html",
     klasse: " aa-mitte",
     hero: `<p class="aa-kicker">Mitgliedschaft</p><h1>Mitglied werden. <span class="aa-gold">Rabatt im Shop.</span></h1><p class="aa-lead">Rabatt auf Lack und Werkstattbedarf, kostenloser Versand für Mitglieder. Deutschlandweit, für Werkstatt und privat.</p>`,
@@ -120,6 +136,7 @@ function seitenQuelle(rel) {
   if (rel.startsWith("kategorie/")) return "src/pages/Kategorie.tsx";
   if (rel.startsWith("produkt/")) return "src/pages/ProductDetail.tsx";
   if (rel.startsWith("mitgliedschaft/")) return "src/pages/Mitgliedschaft.tsx";
+  if (rel.startsWith("grosskunden/")) return "src/pages/Grosskunden.tsx";
   if (rel.startsWith("teile-agent/")) return "src/pages/TeileAgent.tsx";
   if (rel.startsWith("shop/")) return "src/pages/Shop.tsx";
   return "";
