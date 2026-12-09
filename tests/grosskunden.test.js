@@ -67,6 +67,9 @@ test("Staffeln auf den Nettolistenpreis", () => {
 
 test("Katalog startet bei Lack, Verbrauch und Pflege, der Rest hat keine Staffel", () => {
   assert.equal(einordnen(produkt("klar", "klarlack-produkte")).profil, "lack");
+  assert.equal(einordnen(produkt("spachtel", "spachtel", { title: "3M 05096 Spachtel Putty Verde" })).profil, "verbrauch");
+  assert.equal(einordnen(produkt("fein", "grundierung-fueller", { title: "Feinspachtel 200 g" })).gruppe, "verbrauch");
+  assert.equal(einordnen(produkt("poly", "klarlack-produkte", { title: "Polyesterspachtel" })).profil, "verbrauch");
   assert.equal(einordnen(produkt("schliff", "schleifmittel-produkte")).katalog, true);
   assert.equal(einordnen(produkt("tuch", "mikrofasertuecher")).profil, "verbrauch");
   const oel = einordnen(produkt("oel", "motoroel", { title: "Motoröl 5W-30", productType: "Motoröl" }));

@@ -11,7 +11,6 @@ import {
   GROSSKUNDEN_H1,
   GROSSKUNDEN_LEAD,
   GROSSKUNDEN_TITEL,
-  NUR_GEWERBE,
   STAFFEL_HINWEIS,
   ZAHLUNG_ERST,
   ZAHLUNG_STAMM,
@@ -92,7 +91,6 @@ function Oeffentlich({ email, status, angemeldet }: { email: string; status: str
         <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-3">Für Lackierer, Werkstätten und Händler</p>
         <h1 className="text-3xl sm:text-5xl leading-tight mb-5">{GROSSKUNDEN_H1}</h1>
         <p className="text-muted-foreground text-lg leading-relaxed">{GROSSKUNDEN_LEAD}</p>
-        <p className="mt-4 text-sm font-semibold">{NUR_GEWERBE}</p>
       </section>
 
       <section className="container pb-12 grid sm:grid-cols-2 gap-4">
@@ -120,7 +118,7 @@ function Oeffentlich({ email, status, angemeldet }: { email: string; status: str
           <StaffelBlock
             titel="Verbrauchsmaterial und Pflege"
             profil="verbrauch"
-            zusatz="Schleifmittel, Abdeckmaterial, Mikrofaser, Kleben, Dichten, Reiniger und Pflege."
+            zusatz="Schleifmittel, Abdeckmaterial, Spachtel, Mikrofaser, Kleben, Dichten, Reiniger und Pflege."
           />
           <StaffelBlock
             titel="Öle"

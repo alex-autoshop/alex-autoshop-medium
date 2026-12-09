@@ -57,13 +57,13 @@ export const KATALOG_GRUPPEN = [
     id: "lack",
     label: "Lack",
     profil: "lack",
-    kollektionen: ["grundierung-fueller", "spachtel", "klarlack-produkte", "haerter", "verduennung-zusaetze"],
+    kollektionen: ["grundierung-fueller", "klarlack-produkte", "haerter", "verduennung-zusaetze"],
   },
   {
     id: "verbrauch",
     label: "Verbrauchsmaterial",
     profil: "verbrauch",
-    kollektionen: ["schleifmittel-produkte", "abdecken-produkte", "verbrauchsmaterial", "dichten-kleben-produkte"],
+    kollektionen: ["schleifmittel-produkte", "abdecken-produkte", "verbrauchsmaterial", "dichten-kleben-produkte", "spachtel"],
   },
   {
     id: "pflege",
@@ -218,6 +218,15 @@ export function einordnen(produkt, ausschluss = AUSSCHLUSS_HANDLES) {
   const handles = sammler(node);
   if (handles.some((h) => OHNE_KOLLEKTION.has(h))) {
     return { katalog: false, profil: null, gruppe: null, label: "", grund: "ausgeschlossen" };
+  }
+  // Spachtel liegt im Shop unter Lackierbedarf, gehört aber zum Verbrauch
+  // (Karosserie und Reparatur), nicht zur Lack-Staffel.
+  const roh = [node.title, node.productType, node.handle, ...(Array.isArray(node.tags) ? node.tags : [])]
+    .join("\n")
+    .replace(/-/g, " ");
+  if (handles.includes("spachtel") || /\b(?:fein|polyester)?spachtel|\bputty\b/i.test(roh)) {
+    const verbrauch = KATALOG_GRUPPEN.find((gruppe) => gruppe.id === "verbrauch");
+    return { katalog: true, profil: verbrauch.profil, gruppe: verbrauch.id, label: verbrauch.label, grund: "" };
   }
   for (const gruppe of KATALOG_GRUPPEN) {
     if (handles.some((h) => gruppe.kollektionen.includes(h))) {
