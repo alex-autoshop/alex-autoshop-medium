@@ -1,16 +1,22 @@
+import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { ProductGrid } from "@/components/ProductGrid";
 import { useVollerKatalog } from "@/hooks/useVollerKatalog";
 import { brandOf, markeAusSlug } from "@/lib/marken";
 import { labelFuer } from "../../shared/listen-zustand.js";
+import { petecZuerst } from "../../shared/petec-reihenfolge.js";
 import { ListenRahmen } from "@/lib/listenRueckkehr";
 
 export default function Marke() {
   const { slug = "" } = useParams();
   const name = markeAusSlug(slug);
   const { products, isLoading } = useVollerKatalog("");
-  const liste = name ? products.filter((p) => brandOf(p) === name) : [];
+  const liste = useMemo(() => {
+    if (!name) return [];
+    const marke = products.filter((p) => brandOf(p) === name);
+    return name === "Petec" ? petecZuerst(marke) : marke;
+  }, [products, name]);
 
   if (!name) {
     return (

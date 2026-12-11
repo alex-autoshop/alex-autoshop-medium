@@ -27,6 +27,7 @@ import { kategorieDokument } from "../../shared/seo-katalog.js";
 import { nachArtMischen } from "../../shared/marken-vergleich.js";
 import { sucheAusgefuehrt } from "@/lib/besuch";
 import { ordneTreffer } from "../../shared/shop-suche.js";
+import { nurPetecMarke, petecZuerst } from "../../shared/petec-reihenfolge.js";
 
 function Chips({ items, activeHandle }: { items: SubCategory[]; activeHandle?: string }) {
   const seite = activeHandle ? kategoriePfad(activeHandle) : "";
@@ -109,7 +110,13 @@ export default function Kategorie() {
       markenFolge: gewaehlteMarken,
     });
   }, [sichtbar, gewaehlteMarken, sort]);
-  const liste = (vergleich?.produkte ?? sichtbar) as ShopifyProduct[];
+  const liste = useMemo(() => {
+    if (vergleich) return vergleich.produkte as ShopifyProduct[];
+    if (sort === "empfohlen" && !suche.trim() && nurPetecMarke(gewaehlteMarken)) {
+      return petecZuerst(sichtbar);
+    }
+    return sichtbar;
+  }, [vergleich, sichtbar, sort, suche, gewaehlteMarken]);
   const artKoepfe = vergleich && vergleich.gruppen.length > 1 ? vergleich.gruppen : undefined;
   const markenRef = useRef(gewaehlteMarken);
   markenRef.current = gewaehlteMarken;
