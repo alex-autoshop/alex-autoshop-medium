@@ -33,6 +33,7 @@ import { sucheAusgefuehrt } from "@/lib/besuch";
 import { istAusgeblendet } from "@/lib/ausgeblendet";
 import { useProduktIndex } from "@/lib/produktIndex";
 import { ordneTreffer } from "../../shared/shop-suche.js";
+import { nurPetecMarke, petecVergleich, petecZuerst } from "../../shared/petec-reihenfolge.js";
 
 // Eigene-Farbe-Konfiguratoren: ganz oben, wenn man den Shop betritt.
 const FEATURED_HANDLES = [
@@ -273,6 +274,7 @@ export default function Shop() {
     });
   }, [gridProducts, filters]);
 
+  const nurPetec = nurPetecMarke(filters.brands);
   const mehrereMarken = filters.brands.length >= 2 && sortMode === "empfohlen";
   const vergleich = useMemo(() => {
     if (!mehrereMarken) return null;
@@ -284,13 +286,16 @@ export default function Shop() {
 
   /** Shop-Sortierung: Wunschfarben ganz oben → Mipa komplett → Eigenmarken
    *  (FRIZ, Master) → übrige Marken als geschlossene Blöcke → Unbekanntes zuletzt.
-   *  Innerhalb einer Marke bleibt PRODUCT_PRIORITY erhalten, danach alphabetisch.
-   *  Ab zwei Marken bei „Empfohlen“ stattdessen nach Produktart gemischt.
-   *  In „Öle, Flüssigkeiten & Filter“ stehen Öle und Flüssigkeiten vor den Filtern;
-   *  die Sortierung gilt jeweils innerhalb der Gruppe und über die ganze Liste. */
+   *  Innerhalb einer Marke bleibt PRODUCT_PRIORITY erhalten. Bei Petec folgt
+   *  danach die Rennerliste, sonst der Titel.
+   *  Steht der Markenfilter allein auf Petec, gilt die Rennerliste für die
+   *  ganze Ansicht. Ab zwei Marken bei „Empfohlen“ stattdessen nach Produktart
+   *  gemischt. In „Öle, Flüssigkeiten & Filter“ stehen Öle und Flüssigkeiten
+   *  vor den Filtern; die Sortierung gilt jeweils innerhalb der Gruppe. */
   const sortedGridProducts = useMemo(() => {
     if (vergleich) return vergleich.produkte as ShopifyProduct[];
     if (suchAktiv && sortMode === "empfohlen") return filteredProducts;
+    if (sortMode === "empfohlen" && nurPetec) return petecZuerst(filteredProducts);
     const vergleichen = (a: ShopifyProduct, b: ShopifyProduct) => {
       if (sortMode === "preis-auf") return productPrice(a) - productPrice(b);
       if (sortMode === "preis-ab") return productPrice(b) - productPrice(a);
@@ -309,18 +314,20 @@ export default function Shop() {
       if (ai !== -1 && bi !== -1) return ai - bi;
       if (ai !== -1) return -1;
       if (bi !== -1) return 1;
+      const renner = petecVergleich(a, b);
+      if (renner) return renner;
       return (a.node.title || "").localeCompare(b.node.title || "", "de");
     };
     if (category === OEL_KATEGORIE && !submittedSearch.trim()) return oeleVorFiltern(filteredProducts, vergleichen);
     return [...filteredProducts].sort(vergleichen);
-  }, [filteredProducts, sortMode, category, submittedSearch, vergleich, suchAktiv]);
+  }, [filteredProducts, sortMode, category, submittedSearch, vergleich, suchAktiv, nurPetec]);
 
   const filterTrennung = useMemo(() => {
-    if (vergleich || category !== OEL_KATEGORIE || submittedSearch.trim()) return undefined;
+    if (vergleich || nurPetec || category !== OEL_KATEGORIE || submittedSearch.trim()) return undefined;
     const idx = sortedGridProducts.findIndex((p) => istOelFilter(p));
     if (idx <= 0) return undefined;
     return { vorId: sortedGridProducts[idx].node.id, titel: "Filter" };
-  }, [sortedGridProducts, category, submittedSearch, vergleich]);
+  }, [sortedGridProducts, category, submittedSearch, vergleich, nurPetec]);
 
   const title = activeCategory ? activeCategory.label : "Shop";
   const marken = useMemo(() => markenZaehlen(gridProducts), [gridProducts]);
