@@ -5,8 +5,8 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 
 /**
- * Stöbern ist frei, und der Teilepreis ist für alle gleich. Die Mitgliedschaft
- * gilt im Shopify-Shop. Die Seite wird nicht nach ein paar Minuten zugesperrt.
+ * Stöbern ist frei, und der Teilepreis ist für alle gleich.
+ * Die Seite wird nicht nach ein paar Minuten zugesperrt.
  */
 
 function mmss(ms: number) {
@@ -51,7 +51,7 @@ export function TeileboerseGate() {
       return {
         tone: "calm" as const,
         icon: LogIn,
-        text: <>Stöbern ist frei. In der Teilebörse gilt ein Preis für alle — die Mitgliedschaft gilt im Shop.</>,
+        text: <>Stöbern ist frei. In der Teilebörse gilt ein Preis für alle.</>,
         cta: { to: "/konto", label: "Anmelden" },
       };
     }
@@ -62,10 +62,10 @@ export function TeileboerseGate() {
         text: (
           <>
             Teststunde läuft — noch <strong className="font-semibold">{mmss(trialLeft!)}</strong>.
-            Der Teilepreis ist derselbe wie ohne Anmeldung. Die Mitgliedschaft gilt im Shop.
+            Der Teilepreis ist für alle gleich.
           </>
         ),
-        cta: { to: "/mitgliedschaft", label: "Mitglied werden" },
+        cta: { to: "/shop", label: "Zum Shop" },
       } as const;
     }
     if (trialOver) {
@@ -75,10 +75,9 @@ export function TeileboerseGate() {
         text: (
           <>
             Deine Gratis-Teststunde ist vorbei. Teile bestellst du weiter zum gleichen Preis.
-            Die Mitgliedschaft gilt im Shop, nicht in der Teilebörse.
           </>
         ),
-        cta: { to: "/mitgliedschaft", label: "Zahlungsart hinterlegen" },
+        cta: { to: "/shop", label: "Zum Shop" },
       } as const;
     }
     return null;

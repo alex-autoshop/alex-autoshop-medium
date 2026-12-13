@@ -1,7 +1,7 @@
 /**
  * Empfehlungslink (…?ref=CODE) — der Code wird im Browser gemerkt, bis das
  * Konto existiert. Eingetragen wird der Werber erst auf dem Server
- * (api/empfehlung.js bzw. nach der Mitgliedsbuchung), nie hier.
+ * (api/empfehlung.js), nie hier.
  *
  * Merkfrist 30 Tage. Klickt jemand später einen anderen Link, gilt der neue.
  */

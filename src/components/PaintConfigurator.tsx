@@ -1,11 +1,8 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { Check, ShoppingCart, Minus, Plus, Loader2, Car, Hash, Type, Palette } from "lucide-react";
 import { toast } from "sonner";
 import { type ShopifyProduct, formatPrice } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
-import { useAuth } from "@/context/AuthContext";
-import { discountForModule } from "@/data/memberships";
 import { anzeigePreis, farbAttribute, istStandardvariante } from "../../shared/farbangabe.js";
 import { DeliveryBadge } from "@/components/DeliveryBadge";
 import { Grundpreis } from "@/components/Grundpreis";
@@ -25,14 +22,10 @@ const COLOR_TABS = [
 export function PaintConfigurator({ product }: { product: ShopifyProduct["node"] }) {
   const addItem = useCartStore((s) => s.addItem);
   const cartLoading = useCartStore((s) => s.isLoading);
-  const { user, profile } = useAuth();
-  const modules = profile.membership_modules ?? ["Autoteile", "Lackfarben", "Lackmaterial"];
-  const lackRabatt = user ? discountForModule(profile.membership_level, modules, "Lackfarben") : 0;
 
   const options = product.options ?? [];
   const variants: Variant[] = (product.variants?.edges ?? []).map((e) => e.node);
   const standard = istStandardvariante(product);
-  const discount = standard ? 0 : lackRabatt;
 
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
@@ -65,8 +58,7 @@ export function PaintConfigurator({ product }: { product: ShopifyProduct["node"]
 
   const basePrice = variant ? parseFloat(variant.price.amount) : 0;
   const cur = variant?.price.currencyCode ?? "EUR";
-  const summe = anzeigePreis(basePrice, qty, lackRabatt, standard);
-  const memberPrice = anzeigePreis(basePrice, 1, lackRabatt, standard);
+  const summe = anzeigePreis(basePrice, qty, 0, standard);
 
   const pick = (optName: string, value: string) =>
     setSelected((p) => {
@@ -253,14 +245,9 @@ export function PaintConfigurator({ product }: { product: ShopifyProduct["node"]
             <div>
               <p className="text-xs text-muted-foreground">{variant.title}</p>
               <p className="text-3xl font-display font-bold">
-                {formatPrice(String((discount > 0 ? memberPrice : basePrice) * qty), cur)}
+                {formatPrice(String(basePrice * qty), cur)}
                 <span className="text-xs font-normal text-muted-foreground ml-1">inkl. MwSt. · zzgl. Versand</span>
               </p>
-              {discount > 0 && (
-                <p className="text-xs text-primary font-semibold">
-                  Mitgliederpreis (−{discount}%) · statt {formatPrice(String(basePrice * qty), cur)}
-                </p>
-              )}
             </div>
           </div>
         ) : (
@@ -282,12 +269,6 @@ export function PaintConfigurator({ product }: { product: ShopifyProduct["node"]
             In den Warenkorb
           </button>
         </div>
-
-        {discount === 0 && (
-          <p className="text-xs text-muted-foreground text-center mt-3">
-            <Link to="/mitgliedschaft" className="text-primary font-semibold underline">Mitglied werden</Link> und bis 40% sparen.
-          </p>
-        )}
       </div>
       )}
     </div>

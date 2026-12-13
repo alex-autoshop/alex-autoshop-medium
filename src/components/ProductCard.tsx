@@ -1,29 +1,23 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingCart, Minus, Plus, ChevronDown } from "lucide-react";
+import { ShoppingCart, Minus, Plus } from "lucide-react";
 import { ShopBild } from "@/components/ShopBild";
 import { produktVorholen } from "@/lib/katalog";
-
-const AboKnopf = lazy(() => import("@/components/AboKnopf").then((m) => ({ default: m.AboKnopf })));
 import { toast } from "sonner";
 import { type ShopifyProduct, formatPrice } from "@/lib/shopify";
 import { PRODUCT_IMAGES } from "@/lib/productImages";
 import { useCartStore } from "@/stores/cartStore";
-import { MEMBERSHIP_LEVELS } from "@/data/memberships";
 import { cn } from "@/lib/utils";
 import { DeliveryBadge } from "@/components/DeliveryBadge";
 import { Grundpreis } from "@/components/Grundpreis";
 import { BaldVerfuegbar, GefahrstoffKompakt } from "@/components/GefahrstoffHinweis";
 import { gefahrstoffVonKnoten, kaufGesperrt } from "../../shared/gefahrstoff.js";
 import { useListenMerken } from "@/lib/listenRueckkehr";
-import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 export function ProductCard({ product, priority = false }: { product: ShopifyProduct; priority?: boolean }) {
   const merken = useListenMerken();
-  const aboSichtbar = useAboSichtbar();
   const addItem = useCartStore((s) => s.addItem);
   const [qty, setQty] = useState(1);
-  const [showPrices, setShowPrices] = useState(false);
 
   /**
    * Mengenwähler und "Hinzufügen" nebeneinander brauchen zusammen rund 270 px.
@@ -57,9 +51,6 @@ export function ProductCard({ product, priority = false }: { product: ShopifyPro
   const gefahr = gefahrstoffVonKnoten(node);
   const gesperrt = kaufGesperrt(gefahr);
 
-  const topLevel = MEMBERSHIP_LEVELS[MEMBERSHIP_LEVELS.length - 1];
-  const maxSavePerPiece = basePrice * (topLevel.discountPercent / 100);
-
   const add = async () => {
     if (!firstVariant) return;
     await addItem({
@@ -72,15 +63,6 @@ export function ProductCard({ product, priority = false }: { product: ShopifyPro
     });
     toast.success("Zum Warenkorb hinzugefügt", { description: `${qty}× ${node.title}` });
     setQty(1);
-  };
-
-  const aboProdukt = {
-    id: node.id,
-    handle: node.handle,
-    titel: node.title,
-    preis: basePrice,
-    waehrung: cur,
-    bild: img || undefined,
   };
 
   const oeffnen = () => merken(node.handle);
@@ -128,37 +110,6 @@ export function ProductCard({ product, priority = false }: { product: ShopifyPro
 
         <DeliveryBadge node={node} variant={firstVariant} available={firstVariant?.availableForSale !== false} />
 
-        {/* Mitgliedspreise ausklappbar */}
-        <button
-          type="button"
-          onClick={() => setShowPrices((v) => !v)}
-          className="flex items-center gap-1 text-xs font-semibold text-primary hover:underline w-fit"
-        >
-          Mitgliedspreise ansehen
-          <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", showPrices && "rotate-180")} />
-        </button>
-
-        {showPrices && (
-          <div className="rounded-lg bg-secondary/70 p-2.5 animate-fade-up">
-            <div className="space-y-1">
-              {MEMBERSHIP_LEVELS.map((m) => (
-                <div key={m.level} className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">{m.name} <span className="text-primary font-semibold">−{m.discountPercent}%</span></span>
-                  <span className="font-semibold text-foreground">
-                    {formatPrice(String(basePrice * (1 - m.discountPercent / 100)), cur)}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[11px] text-primary font-semibold mt-2">
-              Mit {topLevel.name} sparst du {formatPrice(String(maxSavePerPiece), cur)} pro Stück
-            </p>
-            <Link to="/mitgliedschaft" className="text-[11px] text-muted-foreground hover:text-primary underline mt-1 inline-block">
-              Mitgliedschaft ansehen →
-            </Link>
-          </div>
-        )}
-
         {/* Menge + Hinzufügen */}
         <div className="mt-auto pt-1 flex flex-col gap-2">
           {gesperrt ? (
@@ -186,11 +137,6 @@ export function ProductCard({ product, priority = false }: { product: ShopifyPro
             <Link to={`/produkt/${node.handle}`} onClick={oeffnen} className="btn-outline w-full text-sm min-h-[40px]">
               Varianten wählen
             </Link>
-          )}
-          {aboSichtbar && !gesperrt && (
-            <Suspense fallback={<div className="min-h-12" />}>
-              <AboKnopf produkt={aboProdukt} kurz={breite < 220} />
-            </Suspense>
           )}
         </div>
         </div>

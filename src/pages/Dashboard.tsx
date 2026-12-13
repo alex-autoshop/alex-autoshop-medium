@@ -20,7 +20,6 @@ import {
   Truck,
   ShieldCheck,
   Check,
-  Clock,
   Users2,
   Copy,
   TrendingUp,
@@ -46,21 +45,16 @@ import { usePlannerStore } from "@/stores/plannerStore";
 import { useCartStore } from "@/stores/cartStore";
 import { getOrders, type Order } from "@/lib/orders";
 import { formatPrice } from "@/lib/shopify";
-import { MEMBERSHIP_LEVELS, moduleDiscounts, MEMBERSHIP_MODULE_KEYS, type MembershipModule } from "@/data/memberships";
 import { allCategories } from "@/lib/categories";
 import { whatsappLink } from "@/data/shopInfo";
-import { requestMembership, sendMessage, ADMIN_EMAILS } from "@/lib/inbox";
-import { MembershipCards } from "@/components/MembershipCards";
-import { DIENSTLEISTUNG_BUCHBAR } from "../../shared/mitgliedspreise.js";
+import { sendMessage, ADMIN_EMAILS } from "@/lib/inbox";
 import { cn } from "@/lib/utils";
 import { useTeileboerseSichtbar } from "@/lib/teileboerseSichtbar";
-import { HotlineCard } from "@/components/HotlineCard";
 
-type Tab = "overview" | "membership" | "shop" | "teileboerse" | "inbox" | "planner" | "orders" | "affiliate" | "profile" | "settings";
+type Tab = "overview" | "shop" | "teileboerse" | "inbox" | "planner" | "orders" | "affiliate" | "profile" | "settings";
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Übersicht", icon: LayoutDashboard },
-  { id: "membership", label: "Mitgliedschaft", icon: BadgePercent },
   { id: "shop", label: "Shop", icon: ShoppingBag },
   { id: "teileboerse", label: "Teilebörse", icon: Car },
   { id: "inbox", label: "Nachrichten", icon: InboxIcon },
@@ -74,8 +68,7 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
 export default function Dashboard() {
   const { user, profile } = useAuth();
   const [params] = useSearchParams();
-  // Nachrichten sind fuer Mitglieder abgeschaltet — nur das Admin-Konto
-  // sieht den Reiter, damit Mitgliedschafts-Anfragen weiter ankommen.
+  // Nachrichten sieht nur das Admin-Konto.
   const istAdmin = !!user?.email && ADMIN_EMAILS.includes(user.email);
   const { sichtbar: teileSichtbar } = useTeileboerseSichtbar();
   const empfehlungAn = empfehlungSichtbar(user?.email);
@@ -85,17 +78,7 @@ export default function Dashboard() {
   const initialTab = sichtbareTabs.some((t) => t.id === gewuenschterTab) ? gewuenschterTab : "overview";
   const [tab, setTab] = useState<Tab>(initialTab);
 
-  const level = profile.membership_level ?? 0;
-  const levelInfo = MEMBERSHIP_LEVELS.find((m) => m.level === level);
   const greeting = profile.contact_name || profile.company_name || user?.email?.split("@")[0] || "Willkommen";
-
-  // Trial: wenn aktiv → effektives Level für den Shop erhöhen
-  const now = new Date();
-  const trialActive =
-    !!profile.trial_level &&
-    !!profile.trial_expires_at &&
-    new Date(profile.trial_expires_at) > now;
-  const effectiveLevel = trialActive ? (profile.trial_level ?? level) : level;
 
   // Willkommens-Benachrichtigung über Express-Kauf / Bankdaten (einmalig pro Browser)
   useEffect(() => {
@@ -122,25 +105,19 @@ export default function Dashboard() {
       <div className="container py-16 max-w-xl">
         <Seo title="Seite nicht verfügbar" description="Diese Seite ist derzeit nicht verfügbar." noindex />
         <h1 className="text-3xl mb-3">Diese Seite ist derzeit nicht verfügbar.</h1>
-        <Link to="/dashboard" className="text-primary font-semibold underline">Zum Mitgliederbereich</Link>
+        <Link to="/dashboard" className="text-primary font-semibold underline">Zum Konto</Link>
       </div>
     );
   }
 
   return (
     <div className="container py-8 sm:py-12">
-      <Seo title="Mitgliederbereich" description="Dein Alex Autoshop Dashboard: Shop mit Mitglieder-Ersparnis, Materialplaner, Bestellungen und Firmendaten." />
+      <Seo title="Konto" description="Dein Alex Autoshop Konto: Shop, Materialplaner, Bestellungen und Firmendaten." />
 
       <div className="flex items-end justify-between flex-wrap gap-3 mb-6">
         <div>
           <h1 className="text-3xl sm:text-4xl">Hallo, {greeting} 👋</h1>
-          <p className="text-muted-foreground mt-1">
-            {level > 0 ? (
-              <>Mitgliedschaft <span className="text-primary font-semibold">{levelInfo?.name}</span> · {levelInfo?.discountPercent}% Rabatt</>
-            ) : (
-              <>Kein aktives Mitglied — du zahlst Normalpreis. <Link to="/mitgliedschaft" className="text-primary font-semibold underline">Jetzt bis 40% sparen →</Link></>
-            )}
-          </p>
+          <p className="text-muted-foreground mt-1">Shop, Bestellungen und Firmendaten an einem Ort.</p>
         </div>
       </div>
 
@@ -176,9 +153,8 @@ export default function Dashboard() {
         })}
       </div>
 
-      {tab === "overview" && <Overview level={level} profile={profile} trialActive={trialActive} effectiveLevel={effectiveLevel} onTab={setTab} />}
-      {tab === "membership" && <MitgliedschaftTab level={level} profile={profile} />}
-      {tab === "shop" && <DashboardShop level={effectiveLevel} profile={profile} trialActive={trialActive} userId={user?.id} />}
+      {tab === "overview" && <Overview onTab={setTab} />}
+      {tab === "shop" && <DashboardShop userId={user?.id} />}
       {tab === "teileboerse" && teileSichtbar && (
         <div className="-mt-4">
           <Teileportal />
@@ -203,201 +179,25 @@ export default function Dashboard() {
   );
 }
 
-function Overview({ level, profile, trialActive, effectiveLevel, onTab }: {
-  level: number;
-  profile: import("@/context/AuthContext").CompanyProfile;
-  trialActive: boolean;
-  effectiveLevel: number;
-  onTab: (t: Tab) => void;
-}) {
-  const levelInfo = MEMBERSHIP_LEVELS.find((m) => m.level === level);
-  const effectiveLevelInfo = MEMBERSHIP_LEVELS.find((m) => m.level === effectiveLevel);
-  const pct = levelInfo?.discountPercent ?? 0;
-
+function Overview({ onTab }: { onTab: (t: Tab) => void }) {
+  const karten: { tab: Tab; titel: string; text: string }[] = [
+    { tab: "shop", titel: "Shop", text: "Sortiment durchsuchen und mit Menge bestellen." },
+    { tab: "orders", titel: "Bestellungen", text: "Bisherige Bestellungen ansehen." },
+    { tab: "planner", titel: "Materialplaner", text: "Material für das nächste Projekt zusammenstellen." },
+  ];
   return (
-    <div className="space-y-5">
-      {/* Trial-Banner */}
-      {trialActive && profile.trial_expires_at && (
-        <div className="rounded-xl border border-primary/50 bg-primary/8 p-4 flex items-center gap-3 flex-wrap">
-          <Clock className="w-5 h-5 text-primary shrink-0" />
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-sm">
-              Trial aktiv
-              {effectiveLevelInfo && <span className="text-primary ml-1">· {effectiveLevelInfo.discountPercent}% Rabatt</span>}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Läuft ab: {new Date(profile.trial_expires_at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr · Jetzt Mitglied werden und dauerhaft sparen
-            </p>
-          </div>
-          <Link to="/mitgliedschaft" className="btn-primary text-xs py-2 shrink-0">Mitglied werden →</Link>
-        </div>
-      )}
-
-      {/* Top: Stufe + Mehr sparen */}
-      <div className="grid sm:grid-cols-3 gap-5">
-        <div className="card-tilt hover:translate-y-0 p-6 sm:col-span-1">
-          <BadgePercent className="w-9 h-9 text-primary mb-3" />
-          <p className="text-sm text-muted-foreground">Deine Mitgliedschaft</p>
-          <p className="text-2xl font-display font-bold">
-            {level > 0 ? `${pct}% Rabatt` : "Kein Mitglied"}
-          </p>
-          <p className="text-sm text-primary font-semibold">
-            {level > 0 ? "auf deine gebuchten Module" : "du zahlst Normalpreis"}
-          </p>
-        </div>
-        <div className="card-tilt hover:translate-y-0 p-6 sm:col-span-2 flex flex-col justify-center">
-          <h2 className="text-lg mb-2">Mehr sparen?</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Im Tab „Shop" siehst du deine Netto-Mitgliederpreise und bestellst direkt mit Menge.
-            Mitglied wirst du in 5 Minuten — telefonisch oder im Laden.
-          </p>
-          <div className="flex gap-3 flex-wrap">
-            <a href="tel:+4920282690" className="btn-outline">Anrufen: 0202 82690</a>
-          </div>
-        </div>
-      </div>
-
-      {/* Notfallnummer — nur für bezahlte Level-3-Mitglieder (kein Trial) */}
-      {level === 3 && <HotlineCard />}
-
-      {/* Mitgliedschaft liegt jetzt im eigenen Tab */}
-      <button
-        type="button"
-        onClick={() => onTab("membership")}
-        className="card-tilt hover:translate-y-0 p-6 text-left w-full flex items-center gap-4 hover:border-primary transition-colors"
-      >
-        <BadgePercent className="w-9 h-9 text-primary shrink-0" />
-        <span className="flex-1 min-w-0">
-          <span className="block text-lg font-display font-bold">Mitgliedschaft</span>
-          <span className="block text-sm text-muted-foreground mt-0.5">
-            {level > 0
-              ? "Rabatt ändern, Module zu- oder abwählen."
-              : "Rabatt und Preis ansehen — Module einzeln zubuchbar."}
-          </span>
-        </span>
-        <span className="text-primary font-semibold text-sm shrink-0">Öffnen →</span>
-      </button>
-    </div>
-  );
-}
-
-/** Eigener Dashboard-Tab: Stufe waehlen, wechseln, Module sehen. */
-function MitgliedschaftTab({ level, profile }: {
-  level: number;
-  profile: import("@/context/AuthContext").CompanyProfile;
-}) {
-  const pct = MEMBERSHIP_LEVELS.find((m) => m.level === level)?.discountPercent ?? 0;
-  const [showChange, setShowChange] = useState(false);
-  return (
-    <div className="space-y-6">
-      <div className="card-tilt hover:translate-y-0 p-6">
-        <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
-          <div>
-            <h2 className="text-lg">Mitgliedschaft</h2>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              {DIENSTLEISTUNG_BUCHBAR
-                ? "Rabatt wählen oder ändern — Module einzeln zubuchbar."
-                : "Deine laufende Mitgliedschaft. Änderungen nehmen wir telefonisch auf."}
-            </p>
-          </div>
-          {level > 0 && DIENSTLEISTUNG_BUCHBAR && (
-            <button
-              type="button"
-              onClick={() => setShowChange((v) => !v)}
-              className="btn-outline text-sm"
-            >
-              {showChange ? "Schließen" : "Rabatt ändern"}
-            </button>
-          )}
-          {level > 0 && !DIENSTLEISTUNG_BUCHBAR && (
-            <a href="tel:+4920282690" className="btn-outline text-sm">
-              Ändern? Ruf an: 0202 82690
-            </a>
-          )}
-        </div>
-
-        {/* Ethische Warnung beim Wechsel */}
-        {showChange && level > 0 && (
-          <div className="mb-5 rounded-xl border border-amber-400/40 bg-amber-400/8 px-4 py-3 text-sm space-y-1">
-            <p className="font-semibold text-amber-600 dark:text-amber-400">⚠️ Hinweis vor dem Wechsel</p>
-            <p className="text-muted-foreground">
-              Du hast aktuell <strong>{pct}% Rabatt</strong>. Gehst du runter, bekommst du
-              weniger Rabatt, weniger Gratis-Farbe und verlierst ggf. Vorteile wie Cashback oder Kundenvermittlung.
-            </p>
-            <p className="text-muted-foreground">
-              Änderungen werden <strong>manuell durch Alex Autoshop bestätigt</strong> und gelten ab dem nächsten Abrechnungsmonat.
-              Du erhältst eine Bestätigung per E-Mail.
-            </p>
-          </div>
-        )}
-
-        {/* Mitgliedschaftskarten — immer sichtbar wenn kein Level, sonst nur beim Wechsel.
-            Solange die Dienstleistungs-Mitgliedschaft nicht angeboten wird, zeigen wir
-            Nicht-Mitgliedern stattdessen das Produkt-Abo. */}
-        {DIENSTLEISTUNG_BUCHBAR && (level === 0 || showChange) && (
-          <MembershipCards />
-        )}
-
-        {!DIENSTLEISTUNG_BUCHBAR && level === 0 && (
-          <div className="rounded-xl border border-primary/40 bg-primary/5 p-5">
-            <p className="font-semibold mb-1">Lackierfarben-Abo und Werkstatt-Abo</p>
-            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              Farbe nach Monatsbedarf, oder Shop-Produkte mit 15 %, 28 % oder 40 %.
-              Der Beitrag ist die Summe der Positionen.
-            </p>
-            <Link to="/mitgliedschaft" className="btn-primary text-sm">Abos ansehen →</Link>
-          </div>
-        )}
-
-        {/* Aktuelle Module anzeigen wenn kein Wechsel aktiv */}
-        {level > 0 && !showChange && (
-          <CurrentModules level={level} profile={profile} />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function CurrentModules({ level, profile }: { level: number; profile: import("@/context/AuthContext").CompanyProfile }) {
-  const { sichtbar: teileSichtbar } = useTeileboerseSichtbar();
-  const modules = profile.membership_modules ?? ["Autoteile", "Lackfarben", "Lackmaterial"];
-  const discounts = moduleDiscounts(level, modules);
-  const moduleLabels: Record<MembershipModule, string> = {
-    Autoteile: teileSichtbar ? "Autoteile (in der Teilebörse)" : "Autoteile",
-    Lackfarben: "Lackfarben (Wunschfarbe, Spraydose)",
-    Lackmaterial: "Lackmaterial (Klarlack, Grundierung…)",
-  };
-  return (
-    <div className="space-y-2">
-      {MEMBERSHIP_MODULE_KEYS.map((mod) => {
-        const active = modules.includes(mod);
-        const d = discounts[mod];
-        return (
-          <div
-            key={mod}
-            className={cn(
-              "flex items-center gap-3 rounded-xl border px-4 py-3",
-              active ? "border-primary/40 bg-primary/5" : "border-border bg-secondary/30"
-            )}
-          >
-            <div className={cn(
-              "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-              active ? "bg-primary text-primary-foreground" : "bg-border text-muted-foreground"
-            )}>
-              {active ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </div>
-            <div>
-              <p className="text-sm font-semibold">{moduleLabels[mod]}</p>
-              <p className="text-xs text-muted-foreground">
-                {active ? `−${d}% auf alle ${mod}` : "Nicht aktiv — zubuchbar"}
-              </p>
-            </div>
-          </div>
-        );
-      })}
-      <p className="text-xs text-muted-foreground pt-1">
-        Module ändern? Klicke oben auf „Stufe wechseln" oder ruf uns an: 0202 82690.
-      </p>
+    <div className="grid sm:grid-cols-3 gap-5">
+      {karten.map((k) => (
+        <button
+          key={k.tab}
+          type="button"
+          onClick={() => onTab(k.tab)}
+          className="card-tilt hover:translate-y-0 p-6 text-left"
+        >
+          <p className="text-lg font-display font-bold">{k.titel}</p>
+          <p className="text-sm text-muted-foreground mt-1">{k.text}</p>
+        </button>
+      ))}
     </div>
   );
 }
@@ -411,7 +211,7 @@ const B2B_VIEWS: { id: B2BView; label: string; hint: string }[] = [
   { id: "listen",  label: "Bestelllisten",   hint: "Gespeicherte Zusammenstellungen" },
 ];
 
-function DashboardShop({ level, profile, trialActive, userId }: { level: number; profile: import("@/context/AuthContext").CompanyProfile; trialActive?: boolean; userId?: string }) {
+function DashboardShop({ userId }: { userId?: string }) {
   const [view, setView] = useState<B2BView>("katalog");
   const [category, setCategory] = useState<string>("");
   const [search, setSearch] = useState("");
@@ -422,10 +222,7 @@ function DashboardShop({ level, profile, trialActive, userId }: { level: number;
     query,
     collectionHandle: submitted ? undefined : selectedCategory?.slug,
   });
-  const modules = profile.membership_modules ?? ["Autoteile", "Lackfarben", "Lackmaterial"];
-  const discounts = moduleDiscounts(level, modules);
-  // Im B2B Shop zeigen wir Lack-Rabatte (Lackfarben + Lackmaterial)
-  const discount = Math.max(discounts.Lackfarben, discounts.Lackmaterial);
+  const discount = 0;
 
   return (
     <div>
@@ -434,15 +231,7 @@ function DashboardShop({ level, profile, trialActive, userId }: { level: number;
         <div>
           <h2 className="text-xl sm:text-2xl">Shop</h2>
           <p className="text-white/65 text-sm mt-1">
-            {discount > 0 ? (
-              <>
-                {trialActive && <span className="inline-flex items-center gap-1 text-xs font-semibold bg-primary/20 text-primary rounded-full px-2 py-0.5 mr-2"><Clock className="w-3 h-3" />Trial</span>}
-                Deine Netto-Preise als <span className="text-gold-accent font-semibold">Mitglied · −{discount}%</span> sind schon eingerechnet — einfach Menge wählen und bestellen.
-                {trialActive && <> <Link to="/mitgliedschaft" className="text-gold-accent underline">Jetzt dauerhaft Mitglied werden →</Link></>}
-              </>
-            ) : (
-              <>Das komplette Profi-Sortiment für deine Werkstatt. <Link to="/mitgliedschaft" className="text-gold-accent font-semibold underline">Mitglied werden</Link> und bei jeder Bestellung bis 40% sparen.</>
-            )}
+            Das komplette Profi-Sortiment für deine Werkstatt. Menge wählen und bestellen.
           </p>
         </div>
         <div className="flex flex-wrap gap-4 text-xs text-white/70 shrink-0">
@@ -530,7 +319,7 @@ function DashboardShop({ level, profile, trialActive, userId }: { level: number;
         <>
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 items-stretch">
             {products.map((p) => (
-              <B2BProductCard key={p.node.id} product={p} memberLevel={level} discount={discount} />
+              <B2BProductCard key={p.node.id} product={p} />
             ))}
             {isLoading &&
               Array.from({ length: 8 }).map((_, i) => (
@@ -667,7 +456,7 @@ function Planner() {
 function AffiliateTab({ user, profile }: { user: import("@supabase/supabase-js").User | null; profile: import("@/context/AuthContext").CompanyProfile }) {
   const { sichtbar: teileSichtbar } = useTeileboerseSichtbar();
   const referralCode  = profile.referral_code || user?.id?.slice(0, 8).toUpperCase() || "ALEX0000";
-  const referralLink  = `https://www.alex-autoshop.de/mitgliedschaft?ref=${referralCode}`;
+  const referralLink  = `https://www.alex-autoshop.de/?ref=${referralCode}`;
   const credit        = profile.affiliate_credit ?? 0;
 
   // Echte Anzahl aus der Datenbank (vorher stand hier fest "0").
@@ -758,8 +547,8 @@ function AffiliateTab({ user, profile }: { user: import("@supabase/supabase-js")
             {
               step: "2",
               icon: <Zap className="w-4 h-4 text-primary" />,
-              title: "Kollege wird Mitglied",
-              desc: "Dein Kollege klickt auf deinen Link und meldet sich als Alex Autoshop Mitglied an. Fertig — ab jetzt läuft alles automatisch.",
+              title: "Kollege bestellt",
+              desc: "Dein Kollege klickt auf deinen Link, legt ein Konto an und bestellt. Ab dann läuft die Empfehlung automatisch.",
             },
             {
               step: "3",

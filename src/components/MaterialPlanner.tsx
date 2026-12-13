@@ -15,8 +15,6 @@ import {
 import { toast } from "sonner";
 import { usePlannerStore } from "@/stores/plannerStore";
 import { useCartStore } from "@/stores/cartStore";
-import { useAuth } from "@/context/AuthContext";
-import { discountForLevel } from "@/data/memberships";
 import { whatsappLink } from "@/data/shopInfo";
 import {
   storefrontApiRequest,
@@ -158,7 +156,6 @@ interface MaterialPlannerProps {
 export function MaterialPlanner({ compact = false }: MaterialPlannerProps) {
   const { items, add, addMany, remove, toggle, setQuantity, clear, projectName, setProjectName } = usePlannerStore();
   const addToShopifyCart = useCartStore((s) => s.addItem);
-  const { user, profile } = useAuth();
   const [customInput, setCustomInput] = useState("");
   const [activeCat, setActiveCat] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<SuggestedProduct[]>([]);
@@ -167,7 +164,6 @@ export function MaterialPlanner({ compact = false }: MaterialPlannerProps) {
 
   const pendingCount = items.filter((i) => !i.done).length;
   const doneCount = items.filter((i) => i.done).length;
-  const discount = user ? discountForLevel(profile?.membership_level ?? 0) : 0;
 
   // ── Shopify-Produkte für Plan-Einträge laden (nur Vollansicht) ────
   const itemKey = items.map((i) => i.name).join("|");
@@ -589,13 +585,6 @@ export function MaterialPlanner({ compact = false }: MaterialPlannerProps) {
               <Printer className="w-4 h-4" /> Drucken
             </button>
           </div>
-
-          {discount > 0 && (
-            <p className="text-xs text-primary font-semibold mt-3 flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5" />
-              Dein Mitgliederrabatt von {discount}% wird beim Checkout automatisch angewendet.
-            </p>
-          )}
         </div>
       )}
 

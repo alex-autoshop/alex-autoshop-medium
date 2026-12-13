@@ -114,28 +114,9 @@ export function zurKasse(positionen: number, bereich: "shop" | "teile") {
   });
 }
 
-export function aboStufeGewaehlt(stufe: number) {
-  const n = zahl(stufe, 1, 100);
-  if (n == null) return;
-  senden("Abo-Stufe gewählt", { stufe: n });
-}
-
-export function aboGestartet(positionen: number, zahlweg: "gocardless" | "stripe") {
-  senden("Abo gestartet", {
-    positionen: zahl(positionen, 0, 999) ?? 0,
-    zahlweg: zahlweg === "stripe" ? "karte" : "lastschrift",
-  });
-}
-
-export function zumAboGelegt(handle: string) {
-  const h = text(handle);
-  if (!h) return;
-  senden("Zum Abo gelegt", { handle: h });
-}
-
 export function sucheAusgefuehrt(
   laenge: number,
-  ort: "shop" | "kategorie" | "abo" | "teile",
+  ort: "shop" | "kategorie" | "teile",
   kategorie?: string,
 ) {
   const n = zahl(laenge, 1, 200);

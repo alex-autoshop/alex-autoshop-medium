@@ -5,12 +5,12 @@ import { useAuth } from "@/context/AuthContext";
 export function ProtectedRoute({
   children,
   preview,
-  titel = "Mitgliederbereich",
+  titel = "Konto",
   unschaerfe = 7,
   text = (
     <>
-      Melde dich an, um dein Konto,<br />
-      Bestellungen und die Mitgliedschaft zu sehen.
+      Melde dich an, um dein Konto<br />
+      und deine Bestellungen zu sehen.
     </>
   ),
 }: {

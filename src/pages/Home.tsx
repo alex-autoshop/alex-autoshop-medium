@@ -1,7 +1,6 @@
-﻿import { lazy, Suspense } from "react";
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Phone, MapPin, Clock, Paintbrush, Wrench, BadgePercent } from "lucide-react";
+import { ArrowRight, Phone, MapPin, Clock, Paintbrush, Wrench } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { BrandMarquee } from "@/components/BrandMarquee";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -12,15 +11,9 @@ import { ShopBild } from "@/components/ShopBild";
 import { cn } from "@/lib/utils";
 import { SHOP_INFO } from "@/data/shopInfo";
 import { useTeileboerseSichtbar } from "@/lib/teileboerseSichtbar";
-import { DIENSTLEISTUNG_BUCHBAR } from "../../shared/mitgliedspreise.js";
-import { useAboSichtbar } from "@/lib/aboSichtbar";
 import { BELIEBTE_ANFRAGE } from "../../shared/beliebte-produkte.js";
 import { labelFuer } from "../../shared/listen-zustand.js";
 import { ListenRahmen } from "@/lib/listenRueckkehr";
-
-const MembershipCards = DIENSTLEISTUNG_BUCHBAR
-  ? lazy(() => import("@/components/MembershipCards").then((m) => ({ default: m.MembershipCards })))
-  : null;
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -43,29 +36,24 @@ const USPS = [
     badge: "Neu",
   },
   {
-    icon: BadgePercent,
-    title: "Rabatt bis 40 %",
-    text: "Mitglieder sparen im Shop auf Lack und Werkstattbedarf.",
-    badge: "Für Mitglieder",
+    icon: MapPin,
+    title: "Abholung in Wuppertal",
+    text: "Handelstraße 64 — heute bestellt, schnell abholbereit. Mo–Fr 9–17:30, Sa 9–14.",
+    badge: "Laden",
   },
 ];
 
 export default function Home() {
   const { products, isLoading, error } = useProducts({ pageSize: BELIEBTE_ANFRAGE, einbettung: "home" });
   const { sichtbar: teileSichtbar } = useTeileboerseSichtbar();
-  const aboSichtbar = useAboSichtbar();
-  const usps = (teileSichtbar ? USPS : USPS.filter((usp) => usp.title !== "Teile per Kennzeichen")).map((usp) => (
-    usp.title === "Rabatt bis 40 %" && aboSichtbar
-      ? { ...usp, text: "Du wählst den Rabatt pro Produkt. Mindestlaufzeit 3 Monate, danach monatlich kündbar.", badge: "3 Monate Mindestlaufzeit" }
-      : usp
-  ));
+  const usps = teileSichtbar ? USPS : USPS.filter((usp) => usp.title !== "Teile per Kennzeichen");
 
   return (
     <ListenRahmen label={labelFuer("/", "")} bereit={products.length > 0 || !isLoading}>
     <div>
       <Seo
         title="Autolack, Autoteile & Werkstattbedarf"
-        description="Alex Autoshop Wuppertal: Lackierprodukte, Autoteile und Werkstattbedarf mit bis zu 40 % Rabatt. Heute bestellt, schnell abholbereit."
+        description="Alex Autoshop Wuppertal: Lackierprodukte, Autoteile und Werkstattbedarf. Heute bestellt, schnell abholbereit."
       />
 
       {/* Hero — dunkel mit hellem Brand-Gold */}
@@ -93,8 +81,8 @@ export default function Home() {
               <Link to="/shop" className="btn-gold-bright text-lg px-8">
                 Zum Shop <ArrowRight className="w-5 h-5" />
               </Link>
-              <Link to="/mitgliedschaft" className="btn bg-white/10 text-white hover:bg-white/20 text-lg px-8">
-                Bis 40% Rabatt sichern
+              <Link to="/laden" className="btn bg-white/10 text-white hover:bg-white/20 text-lg px-8">
+                Laden & Kontakt
               </Link>
             </div>
           </motion.div>
@@ -167,50 +155,6 @@ export default function Home() {
           </Link>
         </motion.div>
         <ProductGrid products={products} isLoading={isLoading} error={error} />
-      </section>
-
-      {/* Mitgliedschaft */}
-      <section className="bg-secondary/60 py-14 sm:py-20">
-        <div className="container">
-          <motion.div {...fadeUp} className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="text-2xl sm:text-3xl mb-3">Ein Lieferant für deine ganze Werkstatt.</h2>
-            <p className="text-muted-foreground">
-              Lack und Werkstattbedarf im Shop — mit bis zu 40% Mitglieder-Rabatt.
-              {teileSichtbar ? " Die Teilebörse hat einen Preis für alle." : ""}
-              {aboSichtbar ? " Mindestlaufzeit 3 Monate, danach monatlich kündbar. Keine Mindestabnahme." : ""}
-            </p>
-          </motion.div>
-          {MembershipCards ? (
-            <Suspense fallback={null}>
-              <MembershipCards />
-            </Suspense>
-          ) : aboSichtbar ? (
-            <div className="max-w-xl mx-auto text-center">
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link to="/mitgliedschaft/lackierfarben-abo" className="btn-gold-bright text-lg px-8">Lackierfarben-Abo</Link>
-                <Link to="/mitgliedschaft/werkstatt-abo" className="btn-outline text-lg px-8">Werkstatt-Abo</Link>
-              </div>
-            </div>
-          ) : (
-            <p className="max-w-xl mx-auto text-center text-muted-foreground">
-              Mitglieder sparen im Shop auf Lack und Werkstattbedarf. Mit bezahlter Mitgliedschaft ist der Versand im Shop kostenlos.
-            </p>
-          )}
-          {aboSichtbar && MembershipCards && (
-            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-              <Link to="/mitgliedschaft/lackierfarben-abo" className="btn-outline">Lackierfarben-Abo</Link>
-              <Link to="/mitgliedschaft/werkstatt-abo" className="btn-outline">Werkstatt-Abo</Link>
-            </div>
-          )}
-          <motion.div {...fadeUp} className="text-center mt-8">
-            <Link
-              to="/mitgliedschaft"
-              className="text-primary font-semibold text-sm hover:underline inline-flex items-center gap-1 min-h-[44px]"
-            >
-              Alle Details zur Mitgliedschaft <ArrowRight className="w-4 h-4" />
-            </Link>
-          </motion.div>
-        </div>
       </section>
 
       {/* Laden-Info */}

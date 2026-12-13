@@ -558,7 +558,7 @@ export function PartsCartDrawer({ open, onClose, cart, vehicleLabel, vehicleVin,
                       </div>
                     )}
                     <p className="text-[10.5px] text-muted-foreground leading-snug">
-                      DHL {DHL_EUR.toFixed(2).replace(".", ",")} € je Paket, das erste frei ab {VERSAND_FREI_AB} €, jedes weitere extra. Ab 4 Paketen: {VERSAND_ANFRAGE}. Die Mitgliedschaft gilt im Shop, nicht in der Teilebörse.
+                      DHL {DHL_EUR.toFixed(2).replace(".", ",")} € je Paket, das erste frei ab {VERSAND_FREI_AB} €, jedes weitere extra. Ab 4 Paketen: {VERSAND_ANFRAGE}.
                       Lieferung im Umkreis und Versand nach Österreich oder in die Schweiz auf Anfrage.
                     </p>
                   </div>

@@ -1,6 +1,6 @@
-// Listen-Ansicht (Kategorie, Shop, Suche, Startseite, Mitgliedschaft, Marke).
-// Filter und die geladene Seite stehen in der Adresse. Scroll, angeklicktes
-// Produkt und Zusatz der Mitgliedschaft liegen pro Listen-URL in der Sitzung.
+// Listen-Ansicht (Kategorie, Shop, Suche, Startseite, Marke).
+// Filter und die geladene Seite stehen in der Adresse. Scroll und angeklicktes
+// Produkt liegen pro Listen-URL in der Sitzung.
 // „Zurück“ geht einen History-Schritt, wenn die vorige Seite diese Liste war.
 
 import { kategorieInfo } from "./seo-katalog.js";
@@ -21,7 +21,7 @@ function speicher(storage) {
 }
 
 export function istListenPfad(pathname) {
-  if (pathname === "/" || pathname === "/mitgliedschaft") return true;
+  if (pathname === "/") return true;
   if (typeof pathname !== "string") return false;
   if (pathname.startsWith("/marken/") && !pathname.slice("/marken/".length).includes("/")) return true;
   return istShopPfad(pathname);
@@ -74,7 +74,6 @@ function pfadUndSuche(url) {
 
 export function labelFuer(pathname, search) {
   if (pathname === "/") return "Zurück zur Startseite";
-  if (pathname === "/mitgliedschaft") return "Zurück zur Mitgliedschaft";
   if (typeof pathname === "string" && pathname.startsWith("/marken/")) return "Zurück zur Marke";
   const q = (() => {
     try {

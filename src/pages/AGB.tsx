@@ -1,20 +1,14 @@
 import { Link } from "react-router-dom";
 import { Seo } from "@/components/Seo";
-import { PRODUKT_ABO_PREISE } from "../../shared/produktabo.js";
 import { teileboerseOeffentlich } from "../../shared/teileboerse-schalter.js";
-import { useAboSichtbar } from "@/lib/aboSichtbar";
-
-const euro = (n: number) =>
-  new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 
 const AGB = () => {
   const teile = teileboerseOeffentlich();
-  const aboSichtbar = useAboSichtbar();
   return (
   <div>
     <Seo
       title="AGB"
-      description="Allgemeine Geschäftsbedingungen von Alex Autoshop für den Online-Shop und die Mitgliedschaft."
+      description="Allgemeine Geschäftsbedingungen von Alex Autoshop für den Online-Shop."
     />
     <article className="prose-legal">
       <h1>Allgemeine Geschäfts{"\u00AD"}bedingungen (AGB)</h1>
@@ -23,7 +17,7 @@ const AGB = () => {
       <hr />
 
       <h3>1. Geltungsbereich</h3>
-      <p>Diese AGB gelten für alle Verträge, die über den Online-Shop (shop.alex-autoshop.de){teile ? ", die Teilebörse" : ""} und die Mitgliedschaften unter <a href="https://www.alex-autoshop.de">www.alex-autoshop.de</a> zwischen uns und Verbrauchern oder Unternehmern geschlossen werden. Abweichende Bedingungen des Kunden gelten nicht, es sei denn, wir stimmen ihnen ausdrücklich zu.</p>
+      <p>Diese AGB gelten für alle Verträge, die über den Online-Shop (shop.alex-autoshop.de){teile ? " und die Teilebörse" : ""} unter <a href="https://www.alex-autoshop.de">www.alex-autoshop.de</a> zwischen uns und Verbrauchern oder Unternehmern geschlossen werden. Abweichende Bedingungen des Kunden gelten nicht, es sei denn, wir stimmen ihnen ausdrücklich zu.</p>
       <p>Verbraucher ist jede natürliche Person, die ein Rechtsgeschäft zu Zwecken abschließt, die überwiegend weder ihrer gewerblichen noch ihrer selbstständigen beruflichen Tätigkeit zugerechnet werden können (§ 13 BGB). Unternehmer ist eine natürliche oder juristische Person oder eine rechtsfähige Personengesellschaft, die bei Abschluss eines Rechtsgeschäfts in Ausübung ihrer gewerblichen oder selbstständigen beruflichen Tätigkeit handelt (§ 14 BGB).</p>
 
       <hr />
@@ -45,7 +39,6 @@ const AGB = () => {
       {teile && (
         <p><strong>Teilebörse:</strong> Sie legen Teile in den Warenkorb, sehen dort Teilepreise, Versandkosten, gegebenenfalls Batteriepfand und den Gesamtbetrag, bestätigen die AGB und klicken auf „Zahlungspflichtig bestellen“. Sie werden dann zum Zahlungsdienstleister (Stripe für Karte, GoCardless für SEPA-Lastschrift) weitergeleitet. Der Vertrag kommt mit Abschluss des Zahlungsvorgangs beim Zahlungsdienstleister zustande (Karte) bzw. mit Erteilung des SEPA-Mandats (Lastschrift). Anfragen per WhatsApp oder Formular sind keine Bestellung; wir schicken Ihnen dazu ein Angebot, das Sie annehmen können.</p>
       )}
-      <p><strong>{aboSichtbar ? "Mitgliedschaft, Lackierfarben-Abo und Werkstatt-Abo" : "Mitgliedschaft"}:</strong> siehe Ziffer 11.</p>
       <p>Eingabefehler können Sie vor dem Absenden in jedem Schritt über die Zurück-Funktion des Browsers bzw. die Bearbeiten-Funktionen im Warenkorb korrigieren. Vertragssprache ist Deutsch. Wir speichern den Vertragstext und senden Ihnen die Bestelldaten und diese AGB per E-Mail; die AGB können Sie jederzeit auf dieser Seite abrufen und ausdrucken. Ältere Bestellungen sehen eingeloggte Kunden im Kundenkonto.</p>
 
       <hr />
@@ -62,7 +55,6 @@ const AGB = () => {
       <ul>
         <li>Online-Shop: Kreditkarte, Apple Pay, Klarna und PayPal.</li>
         {teile && <li>Teilebörse: Kartenzahlung über Stripe und SEPA-Lastschrift über GoCardless. Den Einzug kündigen wir Ihnen vorher per E-Mail an (Pre-Notification).</li>}
-        <li>{aboSichtbar ? "Mitgliedschaft, Lackierfarben-Abo und Werkstatt-Abo" : "Mitgliedschaft"}: Karte oder SEPA-Lastschrift. Den Einzug kündigen wir Ihnen vorher per E-Mail an.</li>
         <li>Selbstabholung: zusätzlich Barzahlung oder EC-Karte im Laden.</li>
       </ul>
 
@@ -101,28 +93,13 @@ const AGB = () => {
 
       <hr />
 
-      <h3>11. {aboSichtbar ? "Lackierfarben-Abo, Werkstatt-Abo und Mitgliedschaft" : "Mitgliedschaft"}</h3>
-      {aboSichtbar && (
-        <>
-          <p><strong>Vertragsschluss:</strong> Sie stellen Ihre Produktliste zusammen, sehen den Monatsbeitrag und schließen den Vertrag mit dem Klick auf „Zahlungspflichtig bestellen“ und Abschluss der Zahlung bzw. Erteilung des SEPA-Mandats.</p>
-          <p><strong>Laufzeit und Kündigung:</strong> Lackierfarben-Abo und Werkstatt-Abo haben eine Mindestlaufzeit von 3 Monaten und verlängern sich danach auf unbestimmte Zeit. Nach den 3 Monaten können beide Seiten zum Ende des laufenden Abrechnungsmonats kündigen. Kündigen Sie vorher, bleiben die offenen Monate der Mindestlaufzeit zahlungspflichtig. Jeder offene Monat wird zum höchsten Monatsbeitrag berechnet, der in diesem Abo bis dahin angefallen ist. Sie können über die Schaltfläche <Link to="/kuendigen">„Verträge hier kündigen“</Link>, per E-Mail an info@alex-autoshop.de oder per Brief kündigen. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Die frühere Dienstleistungs-Mitgliedschaft wird nicht neu angeboten; für bereits bestehende Verträge dieser Art gilt keine Mindestlaufzeit, sie bleiben monatlich zum Monatsende kündbar.</p>
-          <p><strong>Beitrag:</strong> Der Monatsbeitrag ist monatlich im Voraus fällig und wird per Karte oder SEPA-Lastschrift eingezogen. Beim Lackierfarben-Abo und beim Werkstatt-Abo beträgt er je Position 20 % Ihrer Ersparnis auf dieser Position (Normalpreis minus Abo-Preis, mal Menge), mindestens {euro(PRODUKT_ABO_PREISE[15])} im Monat bei 15 %, {euro(PRODUKT_ABO_PREISE[28])} bei 28 % und {euro(PRODUKT_ABO_PREISE[40])} bei 40 %. Die Ersparnis selbst kürzen wir nicht. Eine Erhöhung des Beitrags über diese Regel hinaus kündigen wir mindestens sechs Wochen vorher in Textform an; sie wird nur wirksam, wenn Sie ihr zustimmen. Stimmen Sie nicht zu, läuft der Vertrag zum bisherigen Beitrag weiter, und beide Seiten können ihn nach der Mindestlaufzeit wie oben kündigen.</p>
-        </>
-      )}
-      {!aboSichtbar && (
-        <p><strong>Laufzeit und Kündigung:</strong> Die frühere Dienstleistungs-Mitgliedschaft wird nicht neu angeboten; für bereits bestehende Verträge dieser Art gilt keine Mindestlaufzeit, sie bleiben monatlich zum Monatsende kündbar. Sie können über die Schaltfläche <Link to="/kuendigen">„Verträge hier kündigen“</Link>, per E-Mail an info@alex-autoshop.de oder per Brief kündigen. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.</p>
-      )}
-      <p><strong>Leistung:</strong> Der Rabatt und der kostenlose Versand gelten im Online-Shop (Lack und Werkstattbedarf) für eine bezahlte Mitgliedschaft der Stufe 1–3, auf den regulären Verkaufspreis, nicht zusätzlich auf Aktionspreise.{teile ? " In der Teilebörse gilt ein Preis für alle. Dort kostet jedes Paket 7,49 €, das erste Paket ist ab 150 € Warenwert frei, jedes weitere Paket wird berechnet. Ab vier Paketen nennen wir den Preis der Spedition auf Anfrage. Das gilt auch für Mitglieder." : ""} Abholung in Wuppertal ist kostenlos.</p>
-
-      <hr />
-
-      <h3>12. Kundenservice und Streitbeilegung</h3>
+      <h3>11. Kundenservice und Streitbeilegung</h3>
       <p>Fragen, Reklamationen und Beschwerden: info@alex-autoshop.de oder WhatsApp/Telefon 0202 82690 (Mo–Fr 9–17:30, Sa 9–14 Uhr).</p>
       <p>Wir sind nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen (§ 36 VSBG). Die Europäische Plattform zur Online-Streitbeilegung ist seit dem 20. Juli 2025 eingestellt. Einen Link dorthin gibt es nicht mehr.</p>
 
       <hr />
 
-      <h3>13. Schlussbestimmungen</h3>
+      <h3>12. Schlussbestimmungen</h3>
       <p>Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Bei Verbrauchern gilt diese Rechtswahl nur, soweit dadurch nicht der Schutz durch zwingende Vorschriften des Staates entzogen wird, in dem der Verbraucher seinen gewöhnlichen Aufenthalt hat. Ist der Kunde Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand Wuppertal.</p>
     </article>
   </div>

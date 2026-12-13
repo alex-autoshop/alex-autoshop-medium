@@ -5,21 +5,17 @@ import { toast } from "sonner";
 import { Seo } from "@/components/Seo";
 import { useAuth } from "@/context/AuthContext";
 import { useTeileboerseSichtbar } from "@/lib/teileboerseSichtbar";
-import { aboZielLesen, aboZielVergessen } from "@/lib/aboListe";
 import { anmeldungBegonnen } from "@/lib/besuch";
 
 type Modus = "login" | "register" | "vergessen" | "neu";
 
 export default function Konto() {
-  const { signIn, signUp, configured, resetPassword, updatePassword, recovery, user: angemeldet, loading: kontoLaedt } = useAuth();
+  const { signIn, signUp, configured, resetPassword, updatePassword, recovery } = useAuth();
   const { sichtbar: teileSichtbar } = useTeileboerseSichtbar();
   const navigate = useNavigate();
   const location = useLocation();
-  const state = location.state as { from?: string; abo?: boolean; tab?: string } | null;
-  const abo = !!state?.abo || !!aboZielLesen();
-  const redirectTo = state?.abo
-    ? (state.from?.startsWith("/mitgliedschaft") ? state.from : "/mitgliedschaft")
-    : (state?.from || aboZielLesen() || "/dashboard");
+  const state = location.state as { from?: string; tab?: string } | null;
+  const redirectTo = state?.from || "/dashboard";
   const [mode, setMode] = useState<Modus>(
     () => (state?.tab === "register" ? "register" : "login"),
   );
@@ -32,14 +28,6 @@ export default function Konto() {
     if (recovery) setMode("neu");
   }, [recovery]);
 
-  // Abo-Anmeldung: nach dem Konto zurück auf die Mitgliedschaft, Liste bleibt liegen.
-  useEffect(() => {
-    if (kontoLaedt || !angemeldet || recovery || mode === "neu") return;
-    const ziel = aboZielLesen();
-    if (!ziel) return;
-    aboZielVergessen();
-    navigate(ziel, { replace: true });
-  }, [angemeldet, kontoLaedt, recovery, mode, navigate]);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -76,7 +64,6 @@ export default function Konto() {
         const { error } = await signIn(email, password);
         if (error) return toast.error("Login fehlgeschlagen", { description: error });
         toast.success("Willkommen zurück!");
-        aboZielVergessen();
         navigate(redirectTo);
       } else {
         const { error, needsConfirmation } = await signUp(email, password, {
@@ -92,7 +79,7 @@ export default function Konto() {
               ...(v.color_name.trim() ? { color_name: v.color_name.trim() } : {}),
               ...(v.vin.trim() ? { vin: v.vin.trim() } : {}),
             })),
-        }, abo ? `${window.location.origin}/mitgliedschaft` : undefined);
+        });
         if (error) return toast.error("Registrierung fehlgeschlagen", { description: error });
         if (needsConfirmation) {
           toast.success("Konto erstellt!", {
@@ -100,7 +87,6 @@ export default function Konto() {
           });
         } else {
           toast.success("Konto erstellt!");
-          aboZielVergessen();
           navigate(redirectTo);
           return;
         }
@@ -124,9 +110,9 @@ export default function Konto() {
         </h1>
         <p className="text-muted-foreground text-sm mb-6">
           {mode === "login"
-            ? (teileSichtbar ? "Melde dich an für Teilebörse & Mitgliederbereich." : "Melde dich an für den Mitgliederbereich.")
+            ? (teileSichtbar ? "Melde dich an für die Teilebörse und dein Konto." : "Melde dich an für dein Konto.")
             : mode === "register"
-            ? "Kostenlos registrieren — auch ohne Mitgliedschaft. Du siehst sofort, wie viel du als Mitglied sparen würdest."
+            ? "Kostenlos registrieren. Danach siehst du Bestellungen und dein Konto."
             : mode === "vergessen"
             ? "Trag deine E-Mail ein. Wir schicken dir einen Link, mit dem du ein neues Passwort setzt."
             : "Such dir ein neues Passwort aus. Danach bist du direkt angemeldet."}

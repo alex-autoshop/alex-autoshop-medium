@@ -18,7 +18,9 @@
     { "source": "/cart", "destination": "https://shop.alex-autoshop.de/cart", "permanent": true },
     { "source": "/pages/:slug*", "destination": "https://shop.alex-autoshop.de/pages/:slug*", "permanent": true },
     { "source": "/teileportal", "destination": "/teileboerse", "permanent": true },
-    { "source": "/teileportal/:path*", "destination": "/teileboerse", "permanent": true }
+    { "source": "/teileportal/:path*", "destination": "/teileboerse", "permanent": true },
+    { "source": "/mitgliedschaft", "destination": "/", "permanent": true },
+    { "source": "/mitgliedschaft/:path*", "destination": "/", "permanent": true }
   ],
   "rewrites": [
     { "source": "/api/katalog", "destination": "/api/empfehlung?aa=katalog" },
@@ -28,8 +30,6 @@
     { "source": "/kategorie/:path*", "destination": "/index.html" },
     { "source": "/produkt/:path*", "destination": "/index.html" },
     { "source": "/warenkorb", "destination": "/index.html" },
-    { "source": "/mitgliedschaft", "destination": "/index.html" },
-    { "source": "/mitgliedschaft/:path*", "destination": "/index.html" },
     { "source": "/grosskunden", "destination": "/index.html" },
     { "source": "/teileboerse", "destination": "/index.html" },
     { "source": "/teileboerse/:path*", "destination": "/index.html" },

@@ -1,4 +1,4 @@
-import { Truck, Zap, Package, MapPin, Clock, CheckCircle2, Star, Info } from "lucide-react";
+import { Truck, Zap, Package, MapPin, Clock, CheckCircle2, Info } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { DHL_EUR, GEWICHT_STUFEN, PAKET_MAX_KG, SPEDITION_AB_PAKET, VERSAND_ANFRAGE, VERSAND_FREI_AB, VERSAND_MAIL } from "../../shared/versand.js";
 import { teileboerseOeffentlich } from "../../shared/teileboerse-schalter.js";
@@ -29,9 +29,7 @@ export default function Versand() {
     <>
       <Seo
         title="Versand & Lieferung"
-        description={teile
-          ? `Versandkosten bei Alex Autoshop: je Paket ${dhl}, erstes Paket frei ab ${FREE_THRESHOLD} €. Ab ${SPEDITION_AB_PAKET} Paketen Preis auf Anfrage. Im Shop ist der Versand für Mitglieder kostenlos.`
-          : `Versandkosten bei Alex Autoshop: je Paket ${dhl}, erstes Paket frei ab ${FREE_THRESHOLD} €. Ab ${SPEDITION_AB_PAKET} Paketen Preis auf Anfrage. Mit bezahlter Mitgliedschaft ist der Versand im Shop kostenlos.`}
+        description={`Versandkosten bei Alex Autoshop: je Paket ${dhl}, erstes Paket frei ab ${FREE_THRESHOLD} €. Ab ${SPEDITION_AB_PAKET} Paketen Preis auf Anfrage.`}
       />
 
       <div className="max-w-3xl mx-auto px-4 py-12 space-y-10">
@@ -50,16 +48,13 @@ export default function Versand() {
 
         <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5 flex gap-4">
           <div className="shrink-0 w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
-            <Star className="w-5 h-5 text-primary" />
+            <Info className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <p className="font-semibold text-sm">Mitgliedschaft gilt im Shop</p>
+            <p className="font-semibold text-sm">Erstes Paket ab {FREE_THRESHOLD} € frei</p>
             <p className="text-muted-foreground text-sm mt-0.5">
-              Mit aktiver bezahlter Mitgliedschaft (Level 1–3) ist der Versand im Shop kostenlos,
-              auch unter {FREE_THRESHOLD} €.
-              {teile
-                ? ` Sonst kostet jedes Paket ${dhl}, das erste ist frei ab ${FREE_THRESHOLD} €. Ab ${SPEDITION_AB_PAKET} Paketen nennen wir den Preis der Spedition.`
-                : ` Ohne Mitgliedschaft kostet jedes Paket ${dhl}, das erste ist frei ab ${FREE_THRESHOLD} €. Ab ${SPEDITION_AB_PAKET} Paketen nennen wir den Preis der Spedition.`}
+              Jedes Paket kostet {dhl}. Das erste Paket ist ab {FREE_THRESHOLD} € Warenwert frei, jedes weitere Paket wird berechnet.
+              Ab {SPEDITION_AB_PAKET} Paketen nennen wir den Preis der Spedition.
             </p>
           </div>
         </div>
@@ -86,10 +81,9 @@ export default function Versand() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2 pt-1 border-t border-border">
-              <ShippingBadge label={teile ? "Teilebörse: für alle gleich" : "Ohne Mitgliedschaft"} highlight />
+              {teile && <ShippingBadge label="Teilebörse: für alle gleich" highlight />}
               <ShippingBadge label="Erstes Paket ab 150 € frei" highlight />
               <ShippingBadge label={`Höchstens ${PAKET_MAX_KG} kg je Paket`} />
-              <ShippingBadge label="Shop: Mitglieder gratis" />
               <ShippingBadge label="Sendungsverfolgung inklusive" />
             </div>
             <p className="text-xs text-muted-foreground">
@@ -140,7 +134,6 @@ export default function Versand() {
 
             <div className="flex flex-wrap gap-2 pt-1 border-t border-border">
               <ShippingBadge label="Ab 150 € kostenlos" highlight />
-              <ShippingBadge label="Shop: Mitglieder gratis" />
               <ShippingBadge label="Per WhatsApp koordiniert" />
             </div>
           </div>
@@ -163,7 +156,6 @@ export default function Versand() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2 pt-1 border-t border-border">
-              <ShippingBadge label="Shop: Mitglieder gratis" />
               <ShippingBadge label="Auf Anfrage" />
               <ShippingBadge label="WhatsApp: 0202 82690" />
             </div>
@@ -216,12 +208,7 @@ export default function Versand() {
                   </>
                 )}
                 <tr>
-                  <td className="py-2.5 pr-4 font-medium">Online-Shop, bezahlte Mitgliedschaft</td>
-                  <td className="py-2.5 pr-4 text-muted-foreground">Bis 3 Pakete</td>
-                  <td className="py-2.5 font-semibold text-primary">Kostenlos ✓</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 pr-4 font-medium">Online-Shop ohne Mitgliedschaft</td>
+                  <td className="py-2.5 pr-4 font-medium">Online-Shop</td>
                   <td className="py-2.5 pr-4 text-muted-foreground">DHL innerhalb Deutschlands</td>
                   <td className="py-2.5 text-muted-foreground">{dhl} je Paket, erstes frei ab 150 €</td>
                 </tr>

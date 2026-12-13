@@ -72,15 +72,11 @@ export default function Finanzierung() {
             <h2 className="text-xl mb-2">Für Werkstätten & Gewerbe</h2>
             <p className="text-muted-foreground leading-relaxed mb-4">
               Ersatzfahrzeug, Transporter, Firmenwagen — finanziert oder geleast, ohne dass dir die
-              Liquidität für Material und Löhne fehlt. Als Mitglied bekommst du Fahrzeug, Teile und
-              Lack aus einer Hand.
+              Liquidität für Material und Löhne fehlt. Fahrzeug, Teile und Lack aus einer Hand.
             </p>
             <div className="flex flex-col gap-1.5">
               <Link to="/kreditvermittlung" className="text-primary font-semibold text-sm hover:underline">
                 Zur gewerblichen Kreditvermittlung →
-              </Link>
-              <Link to="/mitgliedschaft" className="text-primary font-semibold text-sm hover:underline">
-                Mitgliedschaft ansehen →
               </Link>
             </div>
           </motion.div>

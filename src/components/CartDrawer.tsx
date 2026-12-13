@@ -8,23 +8,15 @@ import { formatPrice } from "@/lib/shopify";
 import { bildAdresse } from "../../shared/katalog-regeln.js";
 import { PRODUCT_IMAGES } from "@/lib/productImages";
 import { useAuth } from "@/context/AuthContext";
-import { discountForLevel } from "@/data/memberships";
 import { kgAusShopify, VERSAND_ANFRAGE, VERSAND_FREI_AB, versandMailto, versandPlan, versandText } from "../../shared/versand.js";
 import { gefahrstoffVonKnoten } from "../../shared/gefahrstoff.js";
-import { aboListeGesamt, mitgliedZeile, produkteMitKorbmenge } from "../../shared/produktabo.js";
-import { LAUFZEIT_KURZ } from "../../shared/abo-laufzeit.js";
-import { aboEinzelMerken } from "@/lib/aboListe";
-import { aboAbschliessen } from "@/lib/aboAbschluss";
 import { zurKasse } from "@/lib/besuch";
-import { AboKasse, useAboAktiv, useAboListe, WarenkorbAboZeile } from "@/components/WarenkorbAbo";
 import { deliveryFor, deliveryForCart } from "@/lib/delivery";
 import { Grundpreis } from "@/components/Grundpreis";
 import { recordOrder, type OrderItem } from "@/lib/orders";
 import { kasseAdresse } from "../../shared/farbangabe.js";
 import { sendMessage } from "@/lib/inbox";
 import { AuthModal } from "@/components/AuthModal";
-import { AboAnmeldung } from "@/components/AboAnmeldung";
-import { useAboSichtbar } from "@/lib/aboSichtbar";
 
 interface CartDrawerProps {
   open: boolean;
@@ -165,77 +157,14 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const [confirmed, setConfirmed] = useState<ConfirmedOrder | null>(null);
   const [redirecting, setRedirecting] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [aboAnmeldung, setAboAnmeldung] = useState(false);
   const [kasseOffen, setKasseOffen] = useState(false);
-  const [aboLaeuft, setAboLaeuft] = useState(false);
 
   const gefahren = items.map((i) => gefahrstoffVonKnoten(i.product.node)).filter((g) => g.ist);
   const mindestalter = gefahren.reduce((m, g) => Math.max(m, g.mindestalter || 0), 0);
   const gefahrgut = gefahren.filter((g) => g.unNr);
   const kasseZu = mindestalter > 0 && !alterBestaetigt;
   const currency = items[0]?.price.currencyCode ?? "EUR";
-  const discount = user ? discountForLevel(profile.membership_level) : 0;
-  const aboListe = useAboListe();
-  const aboAktiv = useAboAktiv();
-  const aboSichtbar = useAboSichtbar();
-  const [aboWahl, setAboWahl] = useState<Record<string, number>>({});
-
-  const aboDrin = (id: string) => aboSichtbar && aboListe.produkte.some((p) => p.id === id && p.art !== "menge");
-  const aboStufe = (id: string) => {
-    const zeile = aboListe.produkte.find((p) => p.id === id && p.art !== "menge");
-    return zeile ? zeile.rabatt : (aboWahl[id] ?? aboListe.standard);
-  };
-  const aboProdukt = (item: (typeof items)[number]) => {
-    const node = item.product.node;
-    return {
-      id: node.id,
-      handle: node.handle,
-      titel: node.title,
-      preis: parseFloat(item.price.amount),
-      waehrung: item.price.currencyCode,
-      bild: node.images?.edges?.[0]?.node?.url || PRODUCT_IMAGES[node.handle] || undefined,
-    };
-  };
-  const fehlendeInsAbo = () => {
-    const gesehen = new Set<string>();
-    let dazu = 0;
-    let voll = false;
-    for (const item of items) {
-      const id = item.product.node.id;
-      if (gesehen.has(id) || aboDrin(id)) continue;
-      gesehen.add(id);
-      const erg = aboEinzelMerken({ ...aboProdukt(item), rabatt: aboStufe(id) });
-      if (erg === "voll") { voll = true; break; }
-      if (erg === "neu") dazu += 1;
-    }
-    return { dazu, voll };
-  };
-  const zeilenBetrag = (item: (typeof items)[number]) => {
-    const einzel = parseFloat(item.price.amount);
-    const normal = einzel * item.quantity;
-    if (!aboDrin(item.product.node.id)) return normal;
-    return mitgliedZeile(einzel, item.quantity, aboStufe(item.product.node.id))?.mitglied ?? normal;
-  };
-  const summeLaden = Math.round(items.reduce((summe, item) => summe + parseFloat(item.price.amount) * item.quantity, 0) * 100) / 100;
-  const total = Math.round(items.reduce((summe, item) => summe + zeilenBetrag(item), 0) * 100) / 100;
-  const aboErsparnis = Math.round(items.reduce((summe, item) => {
-    if (!aboDrin(item.product.node.id)) return summe;
-    const zeile = mitgliedZeile(parseFloat(item.price.amount), item.quantity, aboStufe(item.product.node.id));
-    return summe + (zeile?.ersparnis ?? 0);
-  }, 0) * 100) / 100;
-  const allesImAbo = items.length > 0 && items.every((item) => aboDrin(item.product.node.id));
-  const memberSaving = total * (discount / 100);
-
-  // Shopify-Shop: bezahlte Mitgliedschaft (Level 1–3) versendet kostenlos.
-  // Die Teilebörse nutzt shared/versand.js ohne diesen Nachlass.
-  const stufe = Number(profile.membership_level);
-  const isMember = !!user && stufe >= 1 && stufe <= 3;
-  const mitAbo = aboSichtbar && aboListe.produkte.length > 0;
-  const aboProdukte = produkteMitKorbmenge(
-    aboListe.produkte,
-    items.map((item) => ({ id: item.product.node.id, menge: item.quantity })),
-  );
-  const aboBeitrag = aboListeGesamt(aboProdukte)?.beitrag || 0;
+  const total = Math.round(items.reduce((summe, item) => summe + parseFloat(item.price.amount) * item.quantity, 0) * 100) / 100;
   const plan = versandPlan({
     summe: total,
     positionen: items.map((item) => {
@@ -244,11 +173,9 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
       return { menge: item.quantity, ...(kg ? { kg } : {}), name: `${item.product.node.title} ${item.variantTitle || ""}` };
     }),
   });
-  const mitgliedFrei = isMember && !mitAbo && plan.art !== "spedition";
-  const versandPlanEffektiv = mitgliedFrei ? { ...plan, betrag: 0, art: "frei" as const, text: "Versand kostenlos" } : plan;
-  const spedition = versandPlanEffektiv.art === "spedition";
-  const shippingCost = spedition ? 0 : (versandPlanEffektiv.betrag || 0);
-  const shopifyPasst = !spedition && (mitgliedFrei || versandPlanEffektiv.pakete <= 1);
+  const spedition = plan.art === "spedition";
+  const shippingCost = spedition ? 0 : (plan.betrag || 0);
+  const shopifyPasst = !spedition && plan.pakete <= 1;
   const liefer = deliveryForCart(items.map((item) => {
     const variante = item.product.node.variants?.edges?.find((kante) => kante.node.id === item.variantId)?.node;
     return deliveryFor(item.product.node, variante);
@@ -306,7 +233,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
       setPlacing(false);
       return;
     }
-    const versandFrisch = isMember && aboListe.produkte.length === 0 ? 0 : (planFrisch.betrag || 0);
+    const versandFrisch = planFrisch.betrag || 0;
     const summeMitVersand = Math.round((summeFrisch + versandFrisch) * 100) / 100;
     const count = frisch.reduce((n, i) => n + i.quantity, 0);
     const orderItems = frisch.map((i) => ({
@@ -385,7 +312,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
       setPlacing(false);
       return;
     }
-    const versandFrisch = isMember && aboListe.produkte.length === 0 ? 0 : (planFrisch.betrag || 0);
+    const versandFrisch = planFrisch.betrag || 0;
     const summeMitVersand = Math.round((summeFrisch + versandFrisch) * 100) / 100;
     const count = frisch.reduce((n, i) => n + i.quantity, 0);
     const orderItems = frisch.map((i) => ({
@@ -432,60 +359,6 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
     toast.success("Lieferbestellung bestätigt", { description: "Zahlung auf Rechnung innerhalb 14 Tage." });
   };
 
-  // Normaler Shopify Checkout — direkte Cart-URL ohne API-Call, 100% zuverlässig
-  const handleAboKasse = async () => {
-    const mail = user?.email?.trim().toLowerCase() || "";
-    if (!user || !mail) { setAboAnmeldung(true); return; }
-    if (kasseZu || aboLaeuft) return;
-    setAboLaeuft(true);
-    try {
-      const frisch = await preiseAuffrischen();
-      const summe = Math.round(frisch.reduce((s, item) => s + zeilenBetrag(item), 0) * 100) / 100;
-      const planKasse = versandPlan({
-        summe,
-        positionen: frisch.map((item) => {
-          const variante = item.product.node.variants?.edges?.find((kante) => kante.node.id === item.variantId)?.node;
-          const kg = kgAusShopify(variante?.weight, variante?.weightUnit);
-          return { menge: item.quantity, ...(kg ? { kg } : {}), name: `${item.product.node.title} ${item.variantTitle || ""}` };
-        }),
-      });
-      if (planKasse.art === "spedition") {
-        toast.error(VERSAND_ANFRAGE, { description: "Schreib an info@alex-autoshop.de oder ruf 0202 82690 an.", toasterId: "warenkorb" });
-        return;
-      }
-      const versand = planKasse.betrag || 0;
-      const produkte = produkteMitKorbmenge(
-        aboListe.produkte,
-        frisch.map((item) => ({ id: item.product.node.id, menge: item.quantity })),
-      );
-      const waren = frisch.map((item) => ({
-        id: item.product.node.id,
-        titel: item.product.node.title,
-        einzel: parseFloat(item.price.amount),
-        menge: item.quantity,
-        rabatt: aboDrin(item.product.node.id) ? aboStufe(item.product.node.id) : 0,
-        variante: item.variantId,
-      }));
-      const erg = await aboAbschliessen({
-        email: mail,
-        zahlweg: "stripe",
-        produkte,
-        price: aboListeGesamt(produkte)?.beitrag || 0,
-        waren,
-        einmalig: Math.round((summe + versand) * 100) / 100,
-      });
-      if (erg.art === "anmelden") { setAboAnmeldung(true); return; }
-      if (erg.art === "weiter") {
-        setRedirecting(true);
-        window.location.href = erg.url;
-        return;
-      }
-      toast.error(erg.art === "anfrage" ? "Die Kartenzahlung ist noch nicht freigeschaltet. Bitte ruf uns an: 0202 82690." : erg.text, { toasterId: "warenkorb" });
-    } finally {
-      setAboLaeuft(false);
-    }
-  };
-
   const handleOnlineCheckout = async () => {
     if (items.length === 0) return;
     if (spedition) {
@@ -493,7 +366,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
       return;
     }
     if (!shopifyPasst) {
-      toast.error(versandText(versandPlanEffektiv), {
+      toast.error(versandText(plan), {
         description: "Mehrere Pakete rechnen wir nicht über die Standardkasse ab. Schreib an info@alex-autoshop.de, wir schicken den Zahlungslink.",
         toasterId: "warenkorb",
       });
@@ -654,7 +527,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             ) : (
             <>
             <div className="flex-1 overflow-y-auto">
-              {items.length > 0 && !mitgliedFrei && !spedition && versandPlanEffektiv.pakete <= 1 && total < VERSAND_FREI_AB && total > 0 && (
+              {items.length > 0 && !spedition && plan.pakete <= 1 && total < VERSAND_FREI_AB && total > 0 && (
                 <p className="px-4 pt-3 text-xs text-muted-foreground">
                   Noch <strong className="text-foreground">{formatPrice(String(remainingForFree), currency)}</strong> bis Gratisversand
                   <span className="ml-2 inline-block align-middle h-1 w-16 rounded-full bg-border overflow-hidden">
@@ -670,9 +543,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                     const node = item.product.node;
                     const img = node.images?.edges?.[0]?.node?.url || PRODUCT_IMAGES[node.handle] || "";
                     const variante = node.variants?.edges?.find((kante) => kante.node.id === item.variantId)?.node;
-                    const stueck = aboDrin(node.id)
-                      ? parseFloat(item.price.amount) * (1 - aboStufe(node.id) / 100)
-                      : parseFloat(item.price.amount);
+                    const stueck = parseFloat(item.price.amount);
                     return (
                       <div key={item.uid} className="flex gap-2 py-3">
                         <div className="w-14 h-14 rounded-lg bg-white border border-border shrink-0 overflow-hidden">
@@ -682,9 +553,6 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                           <div className="flex items-start gap-2">
                             <p lang="de" className="text-[13px] sm:text-sm font-semibold leading-[1.25] sm:leading-snug [overflow-wrap:anywhere] hyphens-auto flex-1 min-w-0">{node.title}</p>
                             <p className="text-sm font-bold shrink-0 tabular-nums">
-                              {aboDrin(node.id) && (
-                                <span className="text-muted-foreground line-through font-medium text-xs mr-1">{formatPrice(item.price.amount, item.price.currencyCode)}</span>
-                              )}
                               {formatPrice(String(stueck), item.price.currencyCode)}
                             </p>
                           </div>
@@ -704,16 +572,6 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                             <button onClick={() => updateQuantity(item.uid, item.quantity + 1)} disabled={isLoading} className="w-8 h-8 rounded-md border border-border flex items-center justify-center" aria-label="Menge erhöhen"><Plus className="w-3.5 h-3.5" /></button>
                             <button onClick={() => removeItem(item.uid)} disabled={isLoading} className="w-8 h-8 rounded-md flex items-center justify-center text-destructive ml-auto" aria-label="Entfernen"><Trash2 className="w-3.5 h-3.5" /></button>
                           </div>
-                          {aboSichtbar && (
-                          <WarenkorbAboZeile
-                            produkt={aboProdukt(item)}
-                            menge={item.quantity}
-                            stufe={aboStufe(node.id)}
-                            drin={aboDrin(node.id)}
-                            onStufe={(rabatt) => setAboWahl((alt) => ({ ...alt, [node.id]: rabatt }))}
-                            toasterId="warenkorb"
-                          />
-                          )}
                         </div>
                       </div>
                     );
@@ -722,23 +580,6 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
               )}
               {items.length > 0 && (
                 <div className="px-4 pb-4">
-                  {discount > 0 && !mitAbo && (
-                    <p className="text-xs text-primary mb-2">Mitglied {discount} % — {formatPrice(String(memberSaving), currency)} an der Theke</p>
-                  )}
-                  {aboSichtbar && <AboKasse ersparnis={aboErsparnis} />}
-                  {aboSichtbar && !allesImAbo && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const { dazu, voll } = fehlendeInsAbo();
-                        if (voll) toast.error("Die Abo-Liste ist voll.", { toasterId: "warenkorb" });
-                        else if (dazu > 0) toast.success("Warenkorb in die Abo-Liste gelegt", { toasterId: "warenkorb" });
-                      }}
-                      className="text-xs font-semibold text-primary underline"
-                    >
-                      Alle ins Werkstatt-Abo
-                    </button>
-                  )}
                   <p className="text-xs text-muted-foreground mt-2">
                     {spedition ? (
                       <>
@@ -746,9 +587,9 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                         <a href={versandMailto()} className="underline">Anfrage an info@alex-autoshop.de</a>
                       </>
                     ) : (
-                      versandText(versandPlanEffektiv)
+                      versandText(plan)
                     )}
-                    {!spedition && versandPlanEffektiv.pakete > 1 ? " · jedes weitere Paket extra, das erste ab 150 € frei" : ""}
+                    {!spedition && plan.pakete > 1 ? " · jedes weitere Paket extra, das erste ab 150 € frei" : ""}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Lieferzeit {liefer.zeit.label}
@@ -771,34 +612,16 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                     {gefahrgut.length > 0 && (
                       <p className="text-xs text-muted-foreground">{gefahrgut.map((g) => g.unNr).join(", ")} im Warenkorb</p>
                     )}
-                    {aboSichtbar && aboAktiv && !mitAbo && aboErsparnis > 0 && (
-                      <p className="text-[11px] text-muted-foreground">Werkstatt-Abo-Preise gelten in der Summe, bei Abholung und auf Rechnung.</p>
+                    {!shopifyPasst && (
+                      <p className="text-[11px] text-muted-foreground leading-snug">
+                        {spedition
+                          ? <>{VERSAND_ANFRAGE}. <a href={versandMailto()} className="underline">Anfrage senden</a> oder 0202 82690.</>
+                          : <>{versandText(plan)}. Mehrere Pakete bitte per <a href={versandMailto("Paketversand")} className="underline">E-Mail</a> oder 0202 82690, wir schicken den Zahlungslink.</>}
+                      </p>
                     )}
-                    {mitAbo ? (
-                      <>
-                        <p className="text-[11px] text-muted-foreground leading-snug">
-                          {spedition
-                            ? `${VERSAND_ANFRAGE}. Schreib an info@alex-autoshop.de oder ruf 0202 82690 an.`
-                            : `Einmalig ${formatPrice(String(total + shippingCost), currency)}, dazu ${formatPrice(String(aboBeitrag), currency)} im Monat. ${LAUFZEIT_KURZ}`}
-                        </p>
-                        <button type="button" onClick={handleAboKasse} disabled={kasseZu || aboLaeuft || spedition} className="btn-primary w-full text-sm min-h-11 disabled:opacity-50">
-                          {aboLaeuft ? "Einen Moment …" : "Zahlungspflichtig bestellen"}
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        {!shopifyPasst && (
-                          <p className="text-[11px] text-muted-foreground leading-snug">
-                            {spedition
-                              ? <>{VERSAND_ANFRAGE}. <a href={versandMailto()} className="underline">Anfrage senden</a> oder 0202 82690.</>
-                              : <>{versandText(versandPlanEffektiv)}. Mehrere Pakete bitte per <a href={versandMailto("Paketversand")} className="underline">E-Mail</a> oder 0202 82690, wir schicken den Zahlungslink.</>}
-                          </p>
-                        )}
-                        <button onClick={handleOnlineCheckout} disabled={kasseZu || !shopifyPasst} className="btn-gold-bright w-full text-sm min-h-11 gap-2 disabled:opacity-50">
-                          <CreditCard className="w-4 h-4" /> Jetzt kaufen
-                        </button>
-                      </>
-                    )}
+                    <button onClick={handleOnlineCheckout} disabled={kasseZu || !shopifyPasst} className="btn-gold-bright w-full text-sm min-h-11 gap-2 disabled:opacity-50">
+                      <CreditCard className="w-4 h-4" /> Jetzt kaufen
+                    </button>
                     <div className="flex justify-center gap-4 pb-2 text-xs">
                       <button
                         type="button"
@@ -836,9 +659,6 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                     <p className="text-[11px] text-muted-foreground leading-none">Gesamt</p>
                     <p className="text-lg font-bold leading-tight tabular-nums">{spedition ? formatPrice(String(total), currency) : formatPrice(String(total + shippingCost), currency)}</p>
                     {spedition && <p className="text-[11px] text-muted-foreground leading-tight">zzgl. Spedition auf Anfrage</p>}
-                    {mitAbo && (
-                      <p className="text-[11px] text-muted-foreground leading-tight">inkl. Versand + {formatPrice(String(aboBeitrag), currency)}/Monat Werkstatt-Abo</p>
-                    )}
                   </div>
                   <button
                     type="button"
@@ -861,7 +681,6 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
         onClose={() => setShowAuthModal(false)}
         onSuccess={() => setShowAuthModal(false)}
       />
-      <AboAnmeldung offen={aboAnmeldung} onZu={() => setAboAnmeldung(false)} />
       {redirecting && (
         <motion.div
           initial={{ opacity: 0 }}
