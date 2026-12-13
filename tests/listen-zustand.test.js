@@ -36,8 +36,8 @@ test("Label folgt der Liste, nicht einem festen Shop-Text", () => {
   assert.equal(labelFuer("/shop", "?q=Klarlack"), "Zurück zur Suche");
   assert.equal(labelFuer("/shop/lackierbedarf-alle", "?q=Klarlack"), "Zurück zu Lackierbedarf");
   assert.equal(labelFuer("/", ""), "Zurück zur Startseite");
-  assert.equal(labelFuer("/mitgliedschaft", ""), "Zurück zur Mitgliedschaft");
   assert.equal(istListenPfad("/konto"), false);
+  assert.equal(istListenPfad("/mitgliedschaft"), false);
   assert.equal(istListenPfad("/"), true);
 });
 

@@ -94,7 +94,7 @@ export function ThekenLeiste({
       </div>
 
       <p className="text-[11px] text-black/70 leading-snug">
-        Ein Preis für alle. Die Mitgliedschaft ändert den Teilepreis nicht.
+        Ein Preis für alle.
       </p>
 
       <div className="grid grid-cols-2 gap-1.5">
@@ -179,7 +179,7 @@ export function MargenSumme({ positionen }: { positionen: MargenPosition[]; leve
         </tbody>
       </table>
       <p className="text-[10px] text-muted-foreground mt-1.5">
-        EK gesamt {eur(z.ek)} · Rohertrag netto (ohne MwSt). Kein Mitgliedsrabatt auf Teile.
+        EK gesamt {eur(z.ek)} · Rohertrag netto (ohne MwSt).
       </p>
     </div>
   );

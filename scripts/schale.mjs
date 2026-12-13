@@ -92,16 +92,6 @@ const routen = [
       canonical: "https://www.alex-autoshop.de/grosskunden",
     },
   },
-  {
-    pfad: "mitgliedschaft/index.html",
-    klasse: " aa-mitte",
-    hero: `<p class="aa-kicker">Mitgliedschaft</p><h1>Mitglied werden. <span class="aa-gold">Rabatt im Shop.</span></h1><p class="aa-lead">Rabatt auf Lack und Werkstattbedarf, kostenloser Versand für Mitglieder. Deutschlandweit, für Werkstatt und privat.</p>`,
-    kopf: {
-      title: "Mitgliedschaft – Rabatt im Shop, deutschlandweit | Alex Autoshop Wuppertal",
-      description: "Mitgliedschaft im Shop: Rabatt auf Lack und Werkstattbedarf, kostenloser Versand für Mitglieder.",
-      canonical: "https://www.alex-autoshop.de/mitgliedschaft",
-    },
-  },
   ...(TEILE_AGENT_LIVE ? [teileAgentRoute] : []),
 ];
 if (TEILE_AGENT_LIVE) {
@@ -135,7 +125,6 @@ function seitenQuelle(rel) {
   if (rel === "index.html") return "src/pages/Home.tsx";
   if (rel.startsWith("kategorie/")) return "src/pages/Kategorie.tsx";
   if (rel.startsWith("produkt/")) return "src/pages/ProductDetail.tsx";
-  if (rel.startsWith("mitgliedschaft/")) return "src/pages/Mitgliedschaft.tsx";
   if (rel.startsWith("grosskunden/")) return "src/pages/Grosskunden.tsx";
   if (rel.startsWith("teile-agent/")) return "src/pages/TeileAgent.tsx";
   if (rel.startsWith("shop/")) return "src/pages/Shop.tsx";

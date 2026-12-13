@@ -4,21 +4,15 @@ import { toast } from "sonner";
 import { type ShopifyProduct, formatPrice } from "@/lib/shopify";
 import { PRODUCT_IMAGES } from "@/lib/productImages";
 import { useCartStore } from "@/stores/cartStore";
-import { MEMBERSHIP_LEVELS } from "@/data/memberships";
 import { cn } from "@/lib/utils";
 import { DeliveryBadge } from "@/components/DeliveryBadge";
 import { Grundpreis } from "@/components/Grundpreis";
 
-// Professionelle B2B-Karte: Netto-Mitgliederpreis prominent, Mengen-Eingabe,
-// direkt bestellen — wie in einem Distributor-Portal.
+// Karte im Konto-Shop: Listenpreis, Mengen-Eingabe, direkt bestellen.
 export function B2BProductCard({
   product,
-  memberLevel = 0,
-  discount = 0,
 }: {
   product: ShopifyProduct;
-  memberLevel?: number;
-  discount?: number;
 }) {
   const addItem = useCartStore((s) => s.addItem);
   const [qty, setQty] = useState(1);
@@ -30,13 +24,7 @@ export function B2BProductCard({
   const variant = node.variants?.edges?.[0]?.node;
   const multiple = (node.variants?.edges?.length ?? 0) > 1;
 
-  const memberPrice = basePrice * (1 - discount / 100);
-  const lineTotal = (discount > 0 ? memberPrice : basePrice) * qty;
-
-  // Höchste Stufe (Level 3) als Vergleich/Upsell
-  const topLevel = MEMBERSHIP_LEVELS[MEMBERSHIP_LEVELS.length - 1];
-  const topPrice = basePrice * (1 - topLevel.discountPercent / 100);
-  const showTopHint = memberLevel !== topLevel.level;
+  const lineTotal = basePrice * qty;
 
   const add = async () => {
     if (!variant) return;
@@ -68,38 +56,11 @@ export function B2BProductCard({
         <DeliveryBadge node={node} variant={variant} available={variant?.availableForSale !== false} />
 
         <div className="mt-auto">
-          {discount > 0 ? (
-            <>
-              <div className="flex items-baseline gap-2">
-                <span className="text-xl font-display font-bold text-foreground">
-                  {multiple && <span className="text-xs font-medium text-muted-foreground">ab </span>}
-                  {formatPrice(String(memberPrice), cur)}
-                </span>
-                <span className="inline-flex items-center rounded bg-primary/10 text-primary text-[10px] font-bold px-1.5 py-0.5">
-                  −{discount}%
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground line-through">{formatPrice(String(basePrice), cur)}</p>
-              <p className="text-[11px] text-muted-foreground">Netto-Mitgliederpreis (Level {memberLevel})</p>
-              <Grundpreis variant={variant} />
-            </>
-          ) : (
-            <>
-              <p className="text-xl font-display font-bold text-foreground">
-                {multiple && <span className="text-xs font-medium text-muted-foreground">ab </span>}
-                {formatPrice(String(basePrice), cur)}
-              </p>
-              <p className="text-[11px] text-primary font-semibold">Mitglieder ab −15%</p>
-              <Grundpreis variant={variant} />
-            </>
-          )}
-
-          {showTopHint && (
-            <div className="mt-1.5 flex items-center justify-between rounded-md bg-night/90 text-white px-2 py-1">
-              <span className="text-[11px]">Mit {topLevel.name} (−{topLevel.discountPercent}%)</span>
-              <span className="text-xs font-bold text-gold-bright">{formatPrice(String(topPrice), cur)}</span>
-            </div>
-          )}
+          <p className="text-xl font-display font-bold text-foreground">
+            {multiple && <span className="text-xs font-medium text-muted-foreground">ab </span>}
+            {formatPrice(String(basePrice), cur)}
+          </p>
+          <Grundpreis variant={variant} />
         </div>
 
         {variant?.availableForSale && !multiple ? (

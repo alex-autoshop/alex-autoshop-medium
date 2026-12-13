@@ -17,16 +17,11 @@ import { NurAdmin } from "@/components/NurAdmin";
 import { TeileboerseTor } from "@/components/TeileboerseTor";
 import { Besuch } from "@/components/Besuch";
 import { CookieConsent } from "@/components/CookieConsent";
-import { AboUebersicht } from "@/components/AboUebersicht";
-import { AboRueckkehr } from "@/components/AboAnmeldung";
-import { useAboSichtbar } from "@/lib/aboSichtbar";
-
 const Toaster = lazySeite(() => import("sonner").then((m) => ({ default: m.Toaster })));
 const Home = lazySeite(() => import("@/pages/Home"));
 const Shop = lazySeite(() => import("@/pages/Shop"));
 const Kategorie = lazySeite(() => import("@/pages/Kategorie"));
 const ProductDetail = lazySeite(() => import("@/pages/ProductDetail"));
-const Mitgliedschaft = lazySeite(() => import("@/pages/Mitgliedschaft"));
 const Grosskunden = lazySeite(() => import("@/pages/Grosskunden"));
 const Teileportal = lazySeite(() => import("@/pages/Teileportal"));
 const TeilArtikel = lazySeite(() => import("@/pages/TeilArtikel"));
@@ -246,12 +241,6 @@ function SpaeterToaster() {
   );
 }
 
-function AboLeiste() {
-  const zeigen = useAboSichtbar();
-  if (!zeigen) return null;
-  return <AboUebersicht />;
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -262,7 +251,6 @@ export default function App() {
         <Navigationsbalken />
         <ScrollToTop />
         <EmpfehlungMerken />
-        <AboRueckkehr />
         <ChunkGrenze>
           <Routes>
             {/* Admin-Chat: kein Header, kein Footer, kein Widget */}
@@ -270,7 +258,7 @@ export default function App() {
             <Route path="/admin/mitglieder" element={<Suspense fallback={<PageFallback />}><AdminMembers /></Suspense>} />
             {/* Alle anderen Seiten mit normalem Layout */}
             <Route path="*" element={
-              <div className="abo-shop-frei min-h-screen flex flex-col">
+              <div className="min-h-screen flex flex-col">
                 <Header />
                 <main className="flex-1">
                   <Suspense fallback={<PageFallback />}>
@@ -284,9 +272,8 @@ export default function App() {
                     ))}
                     <Route path="/produkt/:handle" element={<ProductDetail />} />
                     <Route path="/warenkorb" element={<Warenkorb />} />
-                    <Route path="/mitgliedschaft" element={<Mitgliedschaft />} />
-                    <Route path="/mitgliedschaft/lackierfarben-abo" element={<Mitgliedschaft />} />
-                    <Route path="/mitgliedschaft/werkstatt-abo" element={<Mitgliedschaft />} />
+                    <Route path="/mitgliedschaft" element={<Navigate to="/" replace />} />
+                    <Route path="/mitgliedschaft/*" element={<Navigate to="/" replace />} />
                     <Route path="/grosskunden" element={<Grosskunden />} />
                     <Route path="/teile/:slug" element={<TeileboerseTor><TeilArtikel /></TeileboerseTor>} />
                     <Route path="/teileboerse/artikel" element={<TeileboerseTor><TeilArtikel /></TeileboerseTor>} />
@@ -341,7 +328,6 @@ export default function App() {
                     Zeile. Solange nichts eingehaengt ist, entsteht auch keine
                     neue Chat-Sitzung mehr. */}
                 <CookieConsent />
-                <AboLeiste />
               </div>
             } />
           </Routes>

@@ -1,9 +1,9 @@
 /**
  * Preis-/Liefer-Bausteine fürs Teileportal — IC-Style Design.
- * Ein Verkaufspreis für alle. Die Mitgliedschaft gilt im Shopify-Shop.
+ * Ein Verkaufspreis für alle.
  */
 import { useEffect, useState } from "react";
-import { Crown, Truck, Zap } from "lucide-react";
+import { Truck, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { merkmaleLaden, positionZuerst } from "@/lib/einbauposition";
 
@@ -27,19 +27,6 @@ export function useMembership(): [MemberLevelId, (l: MemberLevelId) => void] {
 
 export const eur = (x: number) => `${x.toFixed(2).replace(".", ",")} €`;
 export const memberPrice = (grund: number, pct: number) => Math.ceil(grund * (1 - pct / 100) * 100) / 100;
-
-export function MembershipSelect({ level, onChange }: { level: MemberLevelId; onChange: (l: MemberLevelId) => void }) {
-  return (
-    <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
-      <Crown className="w-3.5 h-3.5 text-primary" /> Mitgliedschaft:
-      <select value={level} onChange={(e) => onChange(e.target.value as MemberLevelId)}
-        className="rounded-lg border border-border bg-card px-2 py-1 text-xs font-medium">
-        <option value="none">Keine</option>
-        {MEMBER_LEVELS.map((l) => <option key={l.id} value={l.id}>{l.name} (−{l.pct} %)</option>)}
-      </select>
-    </label>
-  );
-}
 
 // ─── IC-STYLE PREIS-BLOCK ────────────────────────────────────
 

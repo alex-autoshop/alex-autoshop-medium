@@ -165,11 +165,11 @@ export default function Fahrzeugmarkt() {
               B2B-Händler inserieren <span className="text-primary">kostenlos & unbegrenzt</span>
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
-              Als Alex Autoshop Mitglied kannst du unbegrenzt Fahrzeuge inserieren. Kein Abo, keine Provision.
+              Als Händler kannst du Fahrzeuge inserieren. Keine Provision.
             </p>
             <div className="grid sm:grid-cols-2 gap-3">
               {[
-                "Unbegrenzte Inserate für Mitglieder",
+                "Unbegrenzte Inserate",
                 "Händler-Badge auf deinem Profil",
                 "Fahrzeuge mit Werkstatt-Zertifikat",
                 "Direkte Anfragen von Privatkäufern",
@@ -184,7 +184,6 @@ export default function Fahrzeugmarkt() {
             <a href={`tel:${SHOP_INFO.phoneIntl}`} className="btn-primary">
               <Phone className="w-5 h-5" /> Fahrzeug anbieten
             </a>
-            <Link to="/mitgliedschaft" className="btn-outline">Mitglied werden →</Link>
           </div>
         </motion.div>
       </section>

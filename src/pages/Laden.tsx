@@ -19,7 +19,7 @@ const VALUES = [
   {
     icon: Users,
     title: "Für Werkstätten",
-    text: "Für Lackierbetriebe, Karosseriewerkstätten und Aufbereiter — mit Mitgliedschaft bis 40% Rabatt.",
+    text: "Für Lackierbetriebe, Karosseriewerkstätten und Aufbereiter.",
   },
 ];
 

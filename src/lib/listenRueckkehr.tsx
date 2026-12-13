@@ -32,7 +32,7 @@ export function useListenRueckkehr() {
   return useContext(ListenCtx).rueckkehr;
 }
 
-/** Mitgliedschaft legt hier Kategorie, Suche, Marke und geladene Reihen ab. */
+/** Kategorie, Suche, Marke und geladene Reihen für die Rückkehr zur Liste. */
 export function useListenZusatz(lese: ZusatzLeser) {
   const ctx = useContext(ListenCtx);
   ctx.zusatz.current = lese;

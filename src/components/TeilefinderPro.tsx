@@ -3,17 +3,15 @@ import {
   Lock, GraduationCap, Layers, FileText, Printer, Plus, Trash2, ClipboardList,
   Clock, ScanLine, Users, Crown, Check, Hammer,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { eur, type MemberLevelId } from "@/components/TeileportalPricing";
 import { akteLesen, akteEintragLoeschen, akteNotiz, type Fahrzeugakte } from "@/lib/fahrzeugakte";
-import { SHOP_INFO } from "@/data/shopInfo";
 import { cn } from "@/lib/utils";
 
 /**
  * Die drei Stufen des Teilefinders.
  *
  *   Teilefinder        frei für alle — FIN, Zeichnung, Teil anklicken, kaufen
- *   Teilefinder Pro    nur Mitglieder — Fahrzeugakte, Angebot, Werkstatt-Werkzeug
+ *   Teilefinder Pro    derzeit nicht für alle freigeschaltet — Fahrzeugakte, Angebot, Werkstatt-Werkzeug
  *   Campus             Ausbildung — INTERN, noch nicht für Kunden
  *
  * Campus ist mit Absicht durchgestrichen und nur für Alex sichtbar: die Seite
@@ -134,7 +132,7 @@ function ProGesperrt() {
         </span>
         <div>
           <h2 className="font-display text-xl font-bold leading-tight">Teilefinder Pro</h2>
-          <p className="text-sm text-muted-foreground">Im Mitgliedsbeitrag enthalten — ab Level 1.</p>
+          <p className="text-sm text-muted-foreground">Dieser Bereich ist derzeit nicht freigeschaltet.</p>
         </div>
       </div>
 
@@ -150,14 +148,6 @@ function ProGesperrt() {
         ))}
       </div>
 
-      <div className="mt-7 flex flex-wrap items-center gap-3">
-        <Link to="/mitgliedschaft" className="btn-primary gap-2">
-          <Crown className="w-4 h-4" /> Mitgliedschaft ansehen
-        </Link>
-        <a href={`tel:${SHOP_INFO.phone}`} className="text-sm text-muted-foreground hover:text-primary">
-          oder anrufen: {SHOP_INFO.phone}
-        </a>
-      </div>
     </div>
   );
 }
